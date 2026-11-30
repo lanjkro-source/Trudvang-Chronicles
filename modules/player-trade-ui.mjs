@@ -61,8 +61,9 @@ function renderPlayerTradeButtons(_app,html) {
   for (const row of html.querySelectorAll(".player[data-user-id]")) {
     const user=game.users.get(row.dataset.userId);
     if (!user?.active || user.id===game.user.id || row.querySelector(".trudvang-player-trade")) continue;
-    const button=document.createElement("button");
-    button.type="button";
+    const button=document.createElement("a");
+    button.href="#";
+    button.setAttribute("role","button");
     button.className="trudvang-player-trade";
     button.title=game.i18n.format(key("PlayerButton"),{player:user.name});
     button.setAttribute("aria-label",button.title);
@@ -70,6 +71,9 @@ function renderPlayerTradeButtons(_app,html) {
     button.addEventListener("click",event=>{
       event.preventDefault();event.stopPropagation();
       void beginTrade(user);
+    });
+    button.addEventListener("keydown",event=>{
+      if (event.key===" ") { event.preventDefault();button.click(); }
     });
     row.append(button);
   }
@@ -98,15 +102,32 @@ function presentTrade(state) {
   }
 }
 
-function normalized(offer) {
-  return {
-    items:offer.items.map(({id,quantity})=>({id,quantity})),
-    coins:Object.fromEntries(tradeCoins.map(coin=>[coin,offer.coins[coin]??0]))
-  };
+
+const tradeDragType="application/x-trudvang-trade-item";
+
+function amountField(label,name,value,min,max,hint="") {
+  return '<label class="trade-amount"><span>'+escapeHtml(label)
+    +'</span><input type="number" name="'+name+'" value="'+value+'" min="'+min+'" max="'+max
+    +'" step="1" required>'+hint+'</label>';
 }
 
-function sameOffer(left,right) {
-  return JSON.stringify(normalized(left))===JSON.stringify(normalized(right));
+async function chooseAmounts(title,fields) {
+  return foundry.applications.api.DialogV2.wait({
+    classes:["trudvang","dialog","trade-amount-dialog"],window:{title:local(title)},
+    content:'<div class="trade-amounts">'+fields.map(field=>amountField(...field)).join("")+'</div>',
+    buttons:[
+      {action:"transfer",label:local("Transfer"),default:true,callback:(_event,control)=>{
+        const values=fields.map(([,name,,min,max])=>{
+          const number=control.form.elements.namedItem(name).valueAsNumber;
+          return Number.isSafeInteger(number) && number>=min && number<=max ? number : null;
+        });
+        if (values.includes(null)) { warn("invalidOffer");return null; }
+        return values;
+      }},
+      {action:"cancel",label:game.i18n.localize("TRUDVANG.Action.Cancel"),callback:()=>null}
+    ],
+    rejectClose:false
+  });
 }
 
 function createTradeWindowClass() {
@@ -114,113 +135,193 @@ function createTradeWindowClass() {
   return class TradeApplication extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS={
       classes:["trudvang","trade-window"],window:{resizable:true,icon:"fa-solid fa-right-left"},
-      position:{width:660,height:"auto"},
+      position:{width:790,height:"auto"},
       actions:{
-        addItem(){this.addItem();},
-        removeItem(_event,target){this.removeItem(target.dataset.itemId);},
-        saveOffer(){return this.send("offer",{offer:normalized(this.draft)});},
-        approve(){if (!this.dirty) return this.send("approve");},
-        retract(){return this.send("retract");},
+        selectItem(_event,target){this.selectItem(target);},
+        giveItems(){return this.moveItems("inventory",[...this.selection.inventory]);},
+        returnItems(){return this.moveItems("given",[...this.selection.given]);},
+        transferCoins(){return this.transferCoins();},
+        approve(){return this.perform(()=>this.send(this.tradeState.own.approved?"retract":"approve"));},
         cancel(){return this.close();}
       }
     };
 
-    static PARTS={main:{template:"systems/trudvang-chronicles/templates/app/player-trade.hbs"}};
+    static PARTS={main:{template:"systems/trudvang-chronicles/templates/app/player-trade.hbs",
+      scrollable:["[data-trade-drop=inventory]","[data-trade-drop=given]",".trade-offer-items.received"]}};
 
     constructor(state) {
       super({id:"trudvang-trade-"+state.id,window:{title:local("Title")}});
       this.tradeState=state;
-      this.draft=structuredClone(state.own.offer);
+      this.selection={inventory:new Set(),given:new Set()};
     }
 
     get actor() { return foundry.utils.fromUuidSync(this.tradeState.own.actorUuid); }
-    get dirty() { return !sameOffer(this.draft,this.tradeState.own.offer); }
+    get editLocked() { return this.busy || this.tradeState.own.approved || this.tradeState.status!=="open"; }
 
     receive(state) {
-      const wasDirty=this.dirty;
       this.tradeState=state;
-      if (!wasDirty || sameOffer(this.draft,state.own.offer)) this.draft=structuredClone(state.own.offer);
-      if (state.status==="open") void this.render({force:true});
+      if (state.status==="open" && !this.busy) void this.render({force:true});
+    }
+
+    itemLists() {
+      const actor=this.actor;
+      const given=this.tradeState.own.offer.items;
+      const offered=new Map(given.map(({id,quantity})=>[id,quantity]));
+      const items=Array.from(actor?.items?.values()??[]).filter(canTradeItem).map(item=>({
+        id:item.id,name:item.name,img:item.img,quantity:itemQuantity(item)-(offered.get(item.id)??0),
+        wholeOnly:Boolean(item.system.noajRelic?.enabled)
+      }));
+      return {
+        inventory:items.filter(item=>item.quantity>0).sort((a,b)=>a.name.localeCompare(b.name,game.i18n.lang)),
+        given:given.map(row=>{
+          const item=actor?.items.get(row.id);
+          return {...row,wholeOnly:!item || Boolean(item.system.noajRelic?.enabled)};
+        })
+      };
     }
 
     async _prepareContext(options) {
       const base=await super._prepareContext(options);
-      const {own,other}=this.tradeState, actor=this.actor, balance=actor?coinBalance(actor):{};
-      const offered=new Set(this.draft.items.map(row=>row.id));
-      const availableItems=Array.from(actor?.items??[]).filter(item=>canTradeItem(item)&&!offered.has(item.id))
-        .map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,game.i18n.lang));
-      const player=side=>game.users.get(side.userId)?.name;
-      return {...base,own,other,ownPlayer:player(own),otherPlayer:player(other),availableItems,
-        items:this.draft.items.map(row=>{
-          const item=actor?.items.get(row.id);
-          const quantity=item?itemQuantity(item):0;
-          return {...row,max:quantity,wholeOnly:Boolean(item?.system.noajRelic?.enabled)};
-        }),
-        coins:tradeCoins.map(coin=>({coin,label:coinKeys[coin],quantity:this.draft.coins[coin],
-          available:Math.max(0,balance[coin]??0),other:other.offer.coins[coin]})),
-        dirty:this.dirty,busy:this.busy,status:this.statusKey()
+      const {own,other}=this.tradeState;
+      const balance=this.actor ? coinBalance(this.actor) : {};
+      const lists=this.itemLists();
+      for (const [side,items] of Object.entries(lists)) {
+        const ids=new Set(items.map(item=>item.id));
+        for (const id of this.selection[side]) if (!ids.has(id)) this.selection[side].delete(id);
+      }
+      const mark=side=>lists[side].map(item=>({...item,selected:this.selection[side].has(item.id)}));
+      const status=this.tradeState.error || (own.approved?"Waiting":null);
+      return {...base,own,other,inventory:mark("inventory"),given:mark("given"),
+        coins:tradeCoins.map(coin=>({
+          label:coinKeys[coin],inventory:Math.max(0,(balance[coin]??0)-own.offer.coins[coin]),
+          given:own.offer.coins[coin],received:other.offer.coins[coin]
+        })),
+        receivedTitle:game.i18n.format(key("Received"),{actor:other.actorName}),
+        busy:this.busy,locked:this.editLocked,status:status && key(status)
       };
-    }
-
-    statusKey() {
-      if (this.dirty) return key("Unsaved");
-      if (this.tradeState.error) return key(this.tradeState.error);
-      return key(this.tradeState.own.approved?"Waiting":"Review");
     }
 
     _onRender(context,options) {
       super._onRender(context,options);
-      this.element.querySelector(".trade-own-offer")?.addEventListener("input",event=>{
-        const target=event.target;
-        if (target.dataset.coin) this.draft.coins[target.dataset.coin]=target.valueAsNumber;
-        if (target.dataset.itemQuantity) {
-          const row=this.draft.items.find(item=>item.id===target.dataset.itemQuantity);
-          if (row) row.quantity=target.valueAsNumber;
-        }
-        this.refreshControls();
-      });
+      const content=this.element.querySelector(".trade-content");
+      content.addEventListener("dragstart",event=>this.startDrag(event));
+      content.addEventListener("dragover",event=>this.dragOver(event));
+      content.addEventListener("drop",event=>this.dropItems(event));
+      content.addEventListener("dragend",()=>{this.dragged=null;});
       this.refreshControls();
     }
 
     refreshControls() {
-      for (const [action,disabled] of [["approve",this.dirty],["saveOffer",!this.dirty],["retract",this.dirty]]) {
-        const button=this.element.querySelector('[data-action="'+action+'"]');
-        if (button) button.disabled=Boolean(this.busy || disabled);
+      const actions={
+        giveItems:this.editLocked || !this.selection.inventory.size,
+        returnItems:this.editLocked || !this.selection.given.size,
+        transferCoins:this.editLocked,approve:this.busy
+      };
+      for (const [action,disabled] of Object.entries(actions)) {
+        const button=this.element?.querySelector('[data-action="'+action+'"]');
+        if (button) button.disabled=Boolean(disabled);
       }
-      for (const control of this.element.querySelectorAll(".trade-own-offer :is(input, select, button)")) {
-        control.disabled=Boolean(this.busy);
+      for (const row of this.element?.querySelectorAll('[data-action="selectItem"]')??[]) {
+        row.disabled=Boolean(this.editLocked);
+        row.draggable=!this.editLocked;
       }
-      const status=this.element.querySelector("[data-trade-status]");
-      if (status) status.textContent=game.i18n.localize(this.statusKey());
     }
 
-    addItem() {
-      if (this.busy) return;
-      const id=this.element.querySelector('[name="trade-item"]').value;
-      const item=this.actor?.items.get(id);
-      if (!canTradeItem(item) || this.draft.items.some(row=>row.id===id)) return;
-      const quantity=item.system.noajRelic?.enabled?itemQuantity(item):1;
-      this.draft.items.push({id,name:item.name,img:item.img,quantity});
-      void this.render();
+    selectItem(row) {
+      if (this.editLocked) return;
+      const selected=this.selection[row.dataset.side];
+      const id=row.dataset.itemId;
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      row.setAttribute("aria-pressed",String(selected.has(id)));
+      this.refreshControls();
     }
 
-    removeItem(id) {
-      if (this.busy) return;
-      this.draft.items=this.draft.items.filter(row=>row.id!==id);
-      void this.render();
+    startDrag(event) {
+      const row=event.target.closest('[data-action="selectItem"]');
+      if (!row || this.editLocked) return;
+      const {side,itemId}=row.dataset;
+      const selected=this.selection[side];
+      this.dragged={side,ids:selected.has(itemId)?[...selected]:[itemId]};
+      event.dataTransfer.setData(tradeDragType,this.id);
+      event.dataTransfer.effectAllowed="move";
     }
 
-    async send(action,payload={}) {
-      if (this.busy) return;
+    dragOver(event) {
+      const destination=event.target.closest("[data-trade-drop]")?.dataset.tradeDrop;
+      if (!this.dragged || !destination || destination===this.dragged.side || this.editLocked
+        || !event.dataTransfer.types.includes(tradeDragType)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect="move";
+    }
+
+    dropItems(event) {
+      const destination=event.target.closest("[data-trade-drop]")?.dataset.tradeDrop;
+      const dragged=this.dragged;
+      if (!dragged || !destination || destination===dragged.side || this.editLocked
+        || event.dataTransfer.getData(tradeDragType)!==this.id) return;
+      event.preventDefault();
+      this.dragged=null;
+      return this.moveItems(dragged.side,dragged.ids);
+    }
+
+    async moveItems(side,ids) {
+      if (this.editLocked) return;
+      const available=this.itemLists()[side].filter(item=>ids.includes(item.id));
+      if (!available.length) return;
+      await this.perform(async ()=>{
+        const partial=available.filter(item=>item.quantity>1 && !item.wholeOnly);
+        const quantities=partial.length ? await chooseAmounts("TransferItems",partial.map((item,index)=>
+          [item.name,"item"+index,item.quantity,1,item.quantity])) : [];
+        if (!quantities || this.tradeState.status!=="open") return;
+        const amounts=new Map(partial.map((item,index)=>[item.id,quantities[index]]));
+        const {offer}=this.tradeState.own;
+        const offered=new Map(offer.items.map(({id,quantity})=>[id,quantity]));
+        for (const item of available) {
+          const amount=amounts.get(item.id)??item.quantity;
+          const quantity=(offered.get(item.id)??0)+(side==="inventory"?amount:-amount);
+          if (quantity) offered.set(item.id,quantity);
+          else offered.delete(item.id);
+        }
+        const items=Array.from(offered,([id,quantity])=>({id,quantity}));
+        if (await this.send("offer",{offer:{items,coins:offer.coins}})==="open") this.selection[side].clear();
+      });
+    }
+
+    async transferCoins() {
+      if (this.editLocked || !this.actor) return;
+      await this.perform(async ()=>{
+        const balance=coinBalance(this.actor),{offer}=this.tradeState.own;
+        const amounts=await chooseAmounts("TransferCoins",tradeCoins.map(coin=>{
+          const maximum=Math.max(0,balance[coin]);
+          const hint='<small>'+escapeHtml(game.i18n.format(key("Available"),{amount:maximum}))+'</small>';
+          return [game.i18n.localize(coinKeys[coin]),coin,Math.min(offer.coins[coin],maximum),0,maximum,hint];
+        }));
+        if (!amounts || this.tradeState.status!=="open" || tradeCoins.every((coin,index)=>offer.coins[coin]===amounts[index])) return;
+        const coins=Object.fromEntries(tradeCoins.map((coin,index)=>[coin,amounts[index]]));
+        await this.send("offer",{offer:{items:offer.items,coins}});
+      });
+    }
+
+    async perform(task) {
+      if (this.busy || this.tradeState.status!=="open") return;
       this.busy=true;
       this.refreshControls();
       try {
-        const result=await sendTradeCommand(this.tradeState.id,{action,revision:this.tradeState.revision,...payload},presentTrade);
-        if (!["open","completed","cancelled"].includes(result)) warn(result);
+        await task();
+      } catch (error) {
+        console.error("Trudvang | Trade action failed",error);
+        warn("unavailable");
       } finally {
         this.busy=false;
         if (this.rendered && this.tradeState.status==="open") void this.render();
       }
+    }
+
+    async send(action,payload={}) {
+      const result=await sendTradeCommand(this.tradeState.id,{action,revision:this.tradeState.revision,...payload},presentTrade);
+      if (!["open","completed","cancelled"].includes(result)) warn(result);
+      return result;
     }
 
     _onClose(options) {

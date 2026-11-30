@@ -80,20 +80,19 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Trade.Send` | Send request | Envoyer la demande |
 | `TRUDVANG.Trade.Sent` | Trade request sent to {player}. | Demande d’échange envoyée à {player}. |
 | `TRUDVANG.Trade.PlayerButton` | Trade with {player} | Échanger avec {player} |
-| `TRUDVANG.Trade.MyOffer` | Your offer | Ton offre |
-| `TRUDVANG.Trade.TheirOffer` | Their offer | Offre de l’autre joueur |
-| `TRUDVANG.Trade.AddItem` | Add an item | Ajouter un objet |
-| `TRUDVANG.Trade.RemoveItem` | Remove this item | Retirer cet objet |
-| `TRUDVANG.Trade.Item` | Choose an inventory item | Choisir un objet de l’inventaire |
-| `TRUDVANG.Trade.NoItems` | No items offered. | Aucun objet proposé. |
+| `TRUDVANG.Trade.Inventory` | Inventory | Inventaire |
+| `TRUDVANG.Trade.Given` | Given | Donné |
+| `TRUDVANG.Trade.Received` | Received from {actor} | Reçu de {actor} |
+| `TRUDVANG.Trade.GiveItems` | Offer the selected items | Proposer les objets sélectionnés |
+| `TRUDVANG.Trade.ReturnItems` | Return the selected items to the inventory | Remettre les objets sélectionnés dans l’inventaire |
+| `TRUDVANG.Trade.TransferItems` | Transfer items | Transférer des objets |
+| `TRUDVANG.Trade.TransferCoins` | Transfer coins | Transférer des pièces |
+| `TRUDVANG.Trade.Transfer` | Transfer | Transférer |
+| `TRUDVANG.Trade.NoItems` | No items. | Aucun objet. |
 | `TRUDVANG.Trade.Available` | {amount} available | {amount} disponible(s) |
-| `TRUDVANG.Trade.Save` | Share offer | Partager l’offre |
-| `TRUDVANG.Trade.Approve` | Confirm trade | Confirmer l’échange |
-| `TRUDVANG.Trade.Retract` | Withdraw confirmation | Retirer la confirmation |
+| `TRUDVANG.Trade.Retract` | Withdraw acceptance | Retirer l’acceptation |
 | `TRUDVANG.Trade.OtherApproved` | Offer confirmed | Offre confirmée |
-| `TRUDVANG.Trade.Unsaved` | Share your changes before confirming. | Partage tes modifications avant de confirmer. |
 | `TRUDVANG.Trade.Waiting` | Waiting for the other player to confirm. | En attente de la confirmation de l’autre joueur. |
-| `TRUDVANG.Trade.Review` | Review both offers before confirming. | Vérifie les deux offres avant de confirmer. |
 | `TRUDVANG.Trade.noGM` | A GM must be connected to coordinate the trade. | Un MJ doit être connecté pour coordonner l’échange. |
 | `TRUDVANG.Trade.noActor` | You do not control any eligible character on this scene. | Tu ne contrôles aucun personnage disponible pour un échange sur cette scène. |
 | `TRUDVANG.Trade.actorUnavailable` | One of the selected characters is no longer available on this scene. | Un des personnages choisis n’est plus disponible sur cette scène. |

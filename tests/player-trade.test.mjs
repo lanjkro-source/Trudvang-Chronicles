@@ -95,7 +95,7 @@ test("a private exchange resets approval on edits and commits two matching confi
   assert.equal((await leftCommand("approve",1)).own.approved,true);
   assert.equal(writes.length,0);
 
-  const afterEdit=await rightCommand("offer",1,{items:[{id:"book",quantity:1}]});
+  const afterEdit=await rightCommand("offer",0,{items:[{id:"book",quantity:1}]});
   assert.equal(afterEdit.revision,2);
   assert.equal(afterEdit.other.approved,false);
   assert.equal((await rightCommand("approve",1)).error,"revised");
@@ -159,23 +159,28 @@ test("the scene list deduplicates linked tokens and excludes actors outside the 
   assert.deepEqual(tradeActors(bob,scene),[right]);
 });
 
-test("accepting an invitation renders the trade application with the core render-state getter", {timeout:3000}, async ()=>{
+test("accepting an invitation renders a trade window and transfers items and coins", {timeout:3000}, async ()=>{
   const {gm,alice,bob,left,right,token,scene}=fixtures();
   game.user=bob;
+  item(right,"arrow",3);
+  right.system.money.silver=8;
   bob.character=actor("bob-npc",bob);
   game.i18n={lang:"en",localize:key=>key,format:key=>key};
   const spare=actor("spare",bob);
   scene.tokens.unshift({actor:spare});
   game.actors=[actor("absent",bob),spare,bob.character];
   globalThis.canvas={scene};
-  globalThis.Hooks={on:()=>{}};
-  globalThis.document={createElement:()=>({
+  const hooks=new Map();
+  globalThis.Hooks={on:(event,callback)=>hooks.set(event,callback)};
+  globalThis.document={createElement:tag=>({tag,attributes:{},
+    setAttribute(key,value){this.attributes[key]=value;},addEventListener(){},
     set textContent(value){this.innerHTML=value.replaceAll("&","&amp;").replaceAll("<","&lt;");}
   })};
   globalThis.ui={notifications:{warn:()=>assert.fail("Unexpected trade warning")}};
   token.name="Bob's token";
   const {promise:rendered,resolve:onRender}=Promise.withResolvers();
   class ApplicationV2 {
+    constructor({id}){this.id=id;}
     get state(){return 2;}
     async _prepareContext(){return {};}
     async render(options){
@@ -183,9 +188,15 @@ test("accepting an invitation renders the trade application with the core render
       return this;
     }
   }
+  let nextStackAmount=2, state;
+  const commands=[];
   foundry.applications={api:{
     ApplicationV2,HandlebarsApplicationMixin:base=>base,
     DialogV2:{wait:({content,buttons})=>{
+      if (buttons[0].action==="transfer") {
+        const amounts={item0:nextStackAmount,copper:0,silver:3,gold:0};
+        return buttons[0].callback(null,{form:{elements:{namedItem:name=>({valueAsNumber:amounts[name]})}}});
+      }
       assert.ok(content.includes(">"+spare.name+"</option>"));
       assert.ok(content.includes('value="'+right.uuid+'" selected>'));
       assert.ok(!content.includes('Actor.absent'));
@@ -194,18 +205,34 @@ test("accepting an invitation renders the trade application with the core render
   }};
   gm.query=async (name,request)=>{
     assert.equal(name,namespace+"command");
-    assert.equal(request.action,"verifyInvitation");
-    return true;
+    if (request.action==="verifyInvitation") return true;
+    commands.push(request);
+    assert.equal(request.revision,state.revision);
+    if (request.action==="offer") {
+      const offer=checkTradeOffer(right,request.offer);
+      assert.ok(offer);
+      state={...state,revision:state.revision+1,version:state.version+1,own:{...state.own,offer}};
+    } else {
+      assert.equal(request.action,"approve");
+      state={...state,version:state.version+1,own:{...state.own,approved:true}};
+    }
+    return state;
   };
   const {registerPlayerTrade}=await import("../modules/player-trade-ui.mjs");
   registerPlayerTrade();
+  let icon;
+  const playerRow={dataset:{userId:alice.id},querySelector:()=>null,append:element=>{icon=element;}};
+  hooks.get("renderPlayers")(null,{querySelectorAll:()=>[playerRow]});
+  assert.equal(icon.tag,"a");
+  assert.equal(icon.attributes.role,"button");
+  assert.equal(icon.className,"trudvang-player-trade");
   const id="recipient-test", key="invitation-test";
   const accepted=await CONFIG.queries[namespace+"invite"]({
     id,key,sceneId:scene.id,authorityId:gm.id,senderId:alice.id,actorUuid:left.uuid,actorName:left.name
   });
   assert.deepEqual(accepted,{actorUuid:right.uuid});
   const offer={items:[],coins:{copper:0,silver:0,gold:0}};
-  const state={id,status:"open",version:1,revision:0,
+  state={id,status:"open",version:1,revision:0,
     own:{userId:bob.id,actorName:token.name,actorUuid:right.uuid,offer},
     other:{userId:alice.id,actorName:left.name,actorUuid:left.uuid,offer}
   };
@@ -217,7 +244,53 @@ test("accepting an invitation renders the trade application with the core render
   const handlebars=Handlebars.create();
   handlebars.registerHelper("localize",key=>key);
   const template=await readFile(new URL("../templates/app/player-trade.hbs",import.meta.url),"utf8");
-  const html=handlebars.compile(template)(context);
+
+  const render=handlebars.compile(template);
+  const html=render(context);
   assert.match(html,/Bob&#x27;s token/);
-  assert.match(html,/data-action="approve"/);
+  assert.equal([...html.matchAll(/<section class="trade-offer">/g)].length,3);
+  assert.match(html,/data-action="transferCoins"/);
+  assert.match(html,/data-action="approve"[^>]*>\s*TRUDVANG.Trade.Accept/);
+  assert.match(html,/data-action="cancel"/);
+  assert.match(html,/data-side="inventory" data-item-id="arrow"/);
+
+  const actions=instance.constructor.DEFAULT_OPTIONS.actions;
+  const row={dataset:{side:"inventory",itemId:"arrow"},setAttribute:(attribute,value)=>{
+    assert.equal(attribute,"aria-pressed");
+    assert.equal(value,"true");
+  }};
+  actions.selectItem.call(instance,null,row);
+  await actions.giveItems.call(instance);
+  assert.deepEqual(commands[0].offer.items,[{id:"arrow",quantity:2}]);
+  assert.equal(instance.itemLists().inventory[0].quantity,1);
+  assert.equal(instance.itemLists().given[0].quantity,2);
+
+  await actions.transferCoins.call(instance);
+  assert.equal(commands[1].offer.coins.silver,3);
+  const silver=(await instance._prepareContext({})).coins[1];
+  assert.deepEqual(silver,{label:"TRUDVANG.Field.CoinSilver",inventory:5,given:3,received:0});
+
+  nextStackAmount=1;
+  let type,payload,allowed=false;
+  const transfer={
+    setData:(mime,data)=>{type=mime;payload=data;},
+    getData:mime=>mime===type?payload:"",
+    get types(){return [type];}
+  };
+  instance.startDrag({target:{closest:()=>({dataset:{side:"given",itemId:"arrow"}})},dataTransfer:transfer});
+  const drop={
+    target:{closest:()=>({dataset:{tradeDrop:"inventory"}})},
+    dataTransfer:transfer,preventDefault:()=>{allowed=true;}
+  };
+  instance.dragOver(drop);
+  assert.ok(allowed);
+  assert.equal(transfer.dropEffect,"move");
+  await instance.dropItems(drop);
+  assert.deepEqual(commands[2].offer.items,[{id:"arrow",quantity:1}]);
+  assert.equal(instance.itemLists().inventory[0].quantity,2);
+
+  await actions.approve.call(instance);
+  assert.equal(commands[3].action,"approve");
+  assert.equal(instance.editLocked,true);
+  assert.match(render(await instance._prepareContext({})),/TRUDVANG.Trade.Retract/);
 });

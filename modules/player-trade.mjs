@@ -122,7 +122,7 @@ async function updateOnAuthority(session,side,request) {
   if (request.action==="cancel" || !byId(side.userId)?.active || !byId(other.userId)?.active) {
     session.status="cancelled";
   } else {
-    if (request.revision!==session.revision) return {...view(session,side),error:"revised"};
+    if (request.action!=="offer" && request.revision!==session.revision) return {...view(session,side),error:"revised"};
     const user=byId(side.userId),otherUser=byId(other.userId);
     const scene=sharedTradeScene(session.sceneId,user,otherUser);
     if (!scene) return {...view(session,side),error:"sceneMismatch"};

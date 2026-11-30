@@ -1,63 +1,64 @@
 <div class="trade-content">
+  {{#*inline "editableItems"}}
+    {{#each rows}}
+    <button type="button" class="trade-item-row" data-action="selectItem" data-side="{{../side}}" data-item-id="{{id}}"
+      aria-pressed="{{#if selected}}true{{else}}false{{/if}}" draggable="{{#if @root.locked}}false{{else}}true{{/if}}" {{#if @root.locked}}disabled{{/if}}>
+      <img src="{{img}}" alt="" draggable="false"><span>{{name}}</span><strong>×{{quantity}}</strong>
+    </button>
+    {{else}}<p class="trade-empty">{{localize "TRUDVANG.Trade.NoItems"}}</p>{{/each}}
+  {{/inline}}
 
+  <h2>{{own.actorName}}</h2>
   <div class="trade-offers">
-    <section class="trade-offer trade-own-offer" aria-label="{{localize 'TRUDVANG.Trade.MyOffer'}}">
-      <h3>{{own.actorName}} <small>{{ownPlayer}}</small></h3>
-      <div class="trade-offer-items">
-        {{#each items}}
-        <div class="trade-item-row">
-          <img src="{{img}}" alt="">
-          <span>{{name}}</span>
-          <input type="number" min="1" max="{{max}}" step="1" value="{{quantity}}" data-item-quantity="{{id}}" aria-label="{{localize 'TRUDVANG.Field.Quantity'}}" {{#if wholeOnly}}readonly{{/if}} {{#if @root.busy}}disabled{{/if}}>
-          <button type="button" data-action="removeItem" data-item-id="{{id}}" title="{{localize 'TRUDVANG.Trade.RemoveItem'}}" aria-label="{{localize 'TRUDVANG.Trade.RemoveItem'}}" {{#if @root.busy}}disabled{{/if}}><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
-        </div>
-        {{else}}<p>{{localize "TRUDVANG.Trade.NoItems"}}</p>{{/each}}
-      </div>
-      <div class="trade-add-item">
-        <select name="trade-item" aria-label="{{localize 'TRUDVANG.Trade.Item'}}" {{#if busy}}disabled{{/if}}>
-          <option value="">{{localize "TRUDVANG.Trade.Item"}}</option>
-          {{#each availableItems}}<option value="{{id}}">{{name}}</option>{{/each}}
-        </select>
-        <button type="button" data-action="addItem" title="{{localize 'TRUDVANG.Trade.AddItem'}}" aria-label="{{localize 'TRUDVANG.Trade.AddItem'}}" {{#if busy}}disabled{{/if}}><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-      </div>
-      <div class="trade-purse">
+    <section class="trade-offer">
+      <h3>{{localize "TRUDVANG.Trade.Inventory"}}</h3>
+      <dl class="trade-purse">
         {{#each coins}}
-        <div class="trade-coin">
-          <label><span>{{localize label}}</span><input type="number" min="0" max="{{available}}" step="1" data-coin="{{coin}}" value="{{quantity}}" {{#if @root.busy}}disabled{{/if}}></label>
-          <small>{{localize "TRUDVANG.Trade.Available" amount=available}}</small>
-        </div>
+        <div><dt>{{localize label}}</dt><dd>{{inventory}}</dd></div>
         {{/each}}
-      </div>
+      </dl>
+      <div class="trade-offer-items" data-trade-drop="inventory">{{> editableItems rows=inventory side="inventory"}}</div>
     </section>
-    <section class="trade-offer" aria-label="{{localize 'TRUDVANG.Trade.TheirOffer'}}">
-      <h3>{{other.actorName}} <small>{{otherPlayer}}</small></h3>
-      {{#if other.approved}}<p class="trade-approval"><i class="fa-solid fa-check" aria-hidden="true"></i> {{localize "TRUDVANG.Trade.OtherApproved"}}</p>{{/if}}
-      <div class="trade-offer-items">
-        {{#each other.offer.items}}
-        <div class="trade-item-row">
-          <img src="{{img}}" alt="">
-          <span>{{name}}</span>
-          <strong>×{{quantity}}</strong>
-        </div>
-        {{else}}<p>{{localize "TRUDVANG.Trade.NoItems"}}</p>{{/each}}
+    <div class="trade-move">
+      <button type="button" data-action="giveItems" title="{{localize 'TRUDVANG.Trade.GiveItems'}}" aria-label="{{localize 'TRUDVANG.Trade.GiveItems'}}" disabled>&gt;</button>
+      <button type="button" data-action="returnItems" title="{{localize 'TRUDVANG.Trade.ReturnItems'}}" aria-label="{{localize 'TRUDVANG.Trade.ReturnItems'}}" disabled>&lt;</button>
+    </div>
+    <section class="trade-offer">
+      <h3>{{localize "TRUDVANG.Trade.Given"}}</h3>
+      <div class="trade-purse-actions">
+        <dl class="trade-purse">
+          {{#each coins}}
+          <div><dt>{{localize label}}</dt><dd>{{given}}</dd></div>
+          {{/each}}
+        </dl>
+        <button type="button" class="trade-coin-button" data-action="transferCoins"
+          title="{{localize 'TRUDVANG.Trade.TransferCoins'}}" aria-label="{{localize 'TRUDVANG.Trade.TransferCoins'}}" {{#if locked}}disabled{{/if}}>
+          <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+        </button>
       </div>
-      <div class="trade-purse">
+      <div class="trade-offer-items" data-trade-drop="given">{{> editableItems rows=given side="given"}}</div>
+    </section>
+    <section class="trade-offer">
+      <h3>{{receivedTitle}}{{#if other.approved}} <i class="fa-solid fa-check trade-approval" title="{{localize 'TRUDVANG.Trade.OtherApproved'}}" aria-label="{{localize 'TRUDVANG.Trade.OtherApproved'}}"></i>{{/if}}</h3>
+      <dl class="trade-purse">
         {{#each coins}}
-        <div class="trade-coin"><span>{{localize label}}</span><strong>{{other}}</strong></div>
+        <div><dt>{{localize label}}</dt><dd>{{received}}</dd></div>
         {{/each}}
+      </dl>
+      <div class="trade-offer-items received">
+        {{#each other.offer.items}}
+        <div class="trade-item-row"><img src="{{img}}" alt=""><span>{{name}}</span><strong>×{{quantity}}</strong></div>
+        {{else}}<p class="trade-empty">{{localize "TRUDVANG.Trade.NoItems"}}</p>{{/each}}
       </div>
     </section>
   </div>
   <footer class="trade-footer">
-    <p data-trade-status aria-live="polite">{{localize status}}</p>
+    <p aria-live="polite">{{#if status}}{{localize status}}{{/if}}</p>
     <div class="trade-buttons">
-      <button type="button" data-action="saveOffer" {{#unless dirty}}disabled{{/unless}} {{#if busy}}disabled{{/if}}>{{localize "TRUDVANG.Trade.Save"}}</button>
-      {{#if own.approved}}
-      <button type="button" data-action="retract" {{#if busy}}disabled{{/if}}>{{localize "TRUDVANG.Trade.Retract"}}</button>
-      {{else}}
-      <button type="button" class="trade-confirm" data-action="approve" {{#if dirty}}disabled{{/if}} {{#if busy}}disabled{{/if}}>{{localize "TRUDVANG.Trade.Approve"}}</button>
-      {{/if}}
-      <button type="button" data-action="cancel" {{#if busy}}disabled{{/if}}>{{localize "TRUDVANG.Action.Cancel"}}</button>
+      <button type="button" class="trade-confirm" data-action="approve" {{#if busy}}disabled{{/if}}>
+        {{#if own.approved}}{{localize "TRUDVANG.Trade.Retract"}}{{else}}{{localize "TRUDVANG.Trade.Accept"}}{{/if}}
+      </button>
+      <button type="button" data-action="cancel">{{localize "TRUDVANG.Action.Cancel"}}</button>
     </div>
   </footer>
 </div>
