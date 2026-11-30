@@ -1,9 +1,27 @@
 import {effectSource} from './rules/effect-source.mjs';
 const SCOPE='trudvang-chronicles',CHANNEL=`system.${SCOPE}`,types=new Set(['weapon','armor','shield','gear','potion']);
-const jobs=new Map(),replies=new Map(),active=new Set();let registered=false;
+const replies=new Map(),active=new Set();let registered=false;
+let inventoryWrites=Promise.resolve();
 export const isInventoryTransferItem=item=>item?.documentName==='Item'&&types.has(item.type)&&(item.actor??item.parent)?.documentName==='Actor'&&!item.inCompendium&&!(item.actor??item.parent).inCompendium;
 const writer=()=>Boolean(game.users?.activeGM?.isSelf);
 const snapshot=item=>item.toObject(true);
+export function inventoryTransferCopy(item,quantity){
+ const data=structuredClone(snapshot(item));
+ delete data._id;delete data._stats;delete data.folder;delete data.sort;delete data.ownership;
+ data.effects=Array.from(item.effects??[],effect=>effectSource(effect));
+ data.system.equipped=false;
+ if(data.system.noajRelic?.enabled){
+  data.system.noajRelic.ownerId="";
+  data.system.noajRelic.tabletId="";
+ }
+ if(quantity!==undefined)data.system.quantity=quantity;
+ return data;
+}
+export function queueInventoryWrite(task){
+ const result=inventoryWrites.then(task,task);
+ inventoryWrites=result;
+ return result;
+}
 function worldItems(){
  const actors=new Set(Array.from(game.actors??[]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor)actors.add(token.actor);
  return new Set([...Array.from(game.items??[]),...[...actors].flatMap(actor=>Array.from(actor.items??[]))]);
@@ -30,14 +48,7 @@ async function perform({sourceItemUuid,targetActorUuid,userId,requestId},authori
  if(!authority&&!target.canUserModify?.(user,'update'))return {status:'denied'};
  if(source.uuid===target.uuid)return {status:'unchanged'};
  if(item.flags?.[SCOPE]?.inventoryTransfer||Number(item.system?.quantity??1)<=0)return {status:'unavailable'};
- const original=snapshot(item),fingerprint=JSON.stringify(original),data=structuredClone(original);
- delete data._id;delete data._stats;delete data.folder;delete data.sort;delete data.ownership;
- data.effects=Array.from(item.effects??[],effect=>effectSource(effect));
- data.system.equipped=false;
- if(data.system.noajRelic?.enabled){
-  data.system.noajRelic.ownerId="";
-  data.system.noajRelic.tabletId="";
- }
+ const fingerprint=JSON.stringify(snapshot(item)),data=inventoryTransferCopy(item);
  data.flags??={};data.flags[SCOPE]??={};data.flags[SCOPE].inventoryTransfer={sourceUuid:sourceItemUuid,requestId};
  let created,removed=false;
  try{
@@ -58,10 +69,7 @@ async function perform({sourceItemUuid,targetActorUuid,userId,requestId},authori
   return removed?{status:'ok',itemUuid:created.uuid}:{status:'failed'};
  }finally{if(created)active.delete(created.uuid);}
 }
-async function queued(payload,authority){
- const previous=jobs.get(payload.sourceItemUuid)??Promise.resolve(),job=previous.catch(()=>{}).then(()=>perform(payload,authority));jobs.set(payload.sourceItemUuid,job);
- try{return await job;}finally{if(jobs.get(payload.sourceItemUuid)===job)jobs.delete(payload.sourceItemUuid);}
-}
+function queued(payload,authority){return queueInventoryWrite(()=>perform(payload,authority));}
 export async function transferInventoryItemOnGM(payload){return writer()?queued(payload,true):{status:'unavailable'};}
 export async function requestInventoryTransfer(item,target){
  const payload={type:'inventoryTransfer',requestId:crypto.randomUUID(),userId:game.user.id,sourceItemUuid:item.uuid,targetActorUuid:target.uuid};

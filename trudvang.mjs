@@ -41,11 +41,13 @@ import {registerRoundResistanceHooks} from './modules/round-resistance.mjs';
 import {registerInventoryCanvasDrop} from './modules/inventory-canvas-drop.mjs';
 import {registerInventoryTransferSocket,recoverInventoryTransfers} from './modules/inventory-transfer.mjs';
 
+import {registerPlayerTrade} from "./modules/player-trade-ui.mjs";
 import {registerNpcRollQueries} from "./modules/npc-roll-records.mjs";
 import {registerDiseaseResistanceQuery} from "./modules/disease-resistance-chat.mjs";
 import {registerTraitSituationQueries} from "./modules/trait-situation-request.mjs";
 
 Hooks.once("init", () => {
+  registerPlayerTrade();
   registerNpcRollQueries();
   registerTraitSituationQueries();
   registerDiseaseResistanceQuery();

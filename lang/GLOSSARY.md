@@ -68,6 +68,45 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TYPES.Item.creatureAbility` | Creature feat | Capacité |
 | `TYPES.Item.effect` | Effect | Effet |
 
+## `TRUDVANG.Trade`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Trade.Title` | Trade | Échange |
+| `TRUDVANG.Trade.Actor` | Character | Personnage |
+| `TRUDVANG.Trade.Invitation` | {player} invites you to trade with {actor}. | {player} te propose un échange avec {actor}. |
+| `TRUDVANG.Trade.Accept` | Accept | Accepter |
+| `TRUDVANG.Trade.ChooseSource` | Choose which character will trade with {player}. | Choisis le personnage qui participera à l’échange avec {player}. |
+| `TRUDVANG.Trade.Send` | Send request | Envoyer la demande |
+| `TRUDVANG.Trade.Sent` | Trade request sent to {player}. | Demande d’échange envoyée à {player}. |
+| `TRUDVANG.Trade.PlayerButton` | Trade with {player} | Échanger avec {player} |
+| `TRUDVANG.Trade.MyOffer` | Your offer | Ton offre |
+| `TRUDVANG.Trade.TheirOffer` | Their offer | Offre de l’autre joueur |
+| `TRUDVANG.Trade.AddItem` | Add an item | Ajouter un objet |
+| `TRUDVANG.Trade.RemoveItem` | Remove this item | Retirer cet objet |
+| `TRUDVANG.Trade.Item` | Choose an inventory item | Choisir un objet de l’inventaire |
+| `TRUDVANG.Trade.NoItems` | No items offered. | Aucun objet proposé. |
+| `TRUDVANG.Trade.Available` | {amount} available | {amount} disponible(s) |
+| `TRUDVANG.Trade.Save` | Share offer | Partager l’offre |
+| `TRUDVANG.Trade.Approve` | Confirm trade | Confirmer l’échange |
+| `TRUDVANG.Trade.Retract` | Withdraw confirmation | Retirer la confirmation |
+| `TRUDVANG.Trade.OtherApproved` | Offer confirmed | Offre confirmée |
+| `TRUDVANG.Trade.Unsaved` | Share your changes before confirming. | Partage tes modifications avant de confirmer. |
+| `TRUDVANG.Trade.Waiting` | Waiting for the other player to confirm. | En attente de la confirmation de l’autre joueur. |
+| `TRUDVANG.Trade.Review` | Review both offers before confirming. | Vérifie les deux offres avant de confirmer. |
+| `TRUDVANG.Trade.noGM` | A GM must be connected to coordinate the trade. | Un MJ doit être connecté pour coordonner l’échange. |
+| `TRUDVANG.Trade.noActor` | No eligible character is available. | Aucun personnage disponible pour l’échange. |
+| `TRUDVANG.Trade.declined` | The trade request was declined. | La demande d’échange a été refusée. |
+| `TRUDVANG.Trade.unavailable` | The trade is no longer available. | L’échange n’est plus disponible. |
+| `TRUDVANG.Trade.busy` | A trade with this player is already in progress. | Un échange avec ce joueur est déjà en cours. |
+| `TRUDVANG.Trade.changed` | An inventory or purse has changed. Review both offers. | Un inventaire ou une bourse a changé. Vérifie les deux offres. |
+| `TRUDVANG.Trade.revised` | The offer has changed. Review it and confirm again. | L’offre a changé. Vérifie-la avant de confirmer à nouveau. |
+| `TRUDVANG.Trade.invalidOffer` | Check the quantities and amounts available. | Vérifie les quantités et les montants disponibles. |
+| `TRUDVANG.Trade.empty` | Add an item or some coins to trade. | Ajoute un objet ou de la monnaie à échanger. |
+| `TRUDVANG.Trade.failed` | The trade could not be completed. | L’échange n’a pas pu être effectué. |
+| `TRUDVANG.Trade.cancelled` | Trade cancelled. | Échange annulé. |
+| `TRUDVANG.Trade.completed` | Trade completed. | Échange effectué. |
+
 ## `TRUDVANG.Procedure`
 
 | Clé | English | Français |

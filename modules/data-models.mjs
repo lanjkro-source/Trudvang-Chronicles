@@ -228,6 +228,7 @@ function actorCommonSchema() {
     survivalRounds: integer(-1),
     // Persists the 51+ fear state until fear has fallen back to 40 or less.
     fearInsane: boolean(false),
+    money: schema({copper: integer(0), silver: integer(0), gold: integer(0)}),
     notes: html(),
     damage: schema({taken: number(0), penalty: integer(0), level: string("light")}),
     fearPenalty: integer(0),
@@ -270,7 +271,6 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         weight: string(),
         handedness: string("right")
       }),
-      money: schema({copper: integer(0), silver: integer(0), gold: integer(0)}),
       experience: schema({
         creationMode: boolean(false),
         creationTotal: integer(300),        creationSpent: integer(0),

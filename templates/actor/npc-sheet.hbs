@@ -88,6 +88,12 @@
     </div>
     <div class="tab equipment npc-inventory" data-group="primary" data-tab="equipment">
       <p class="npc-inventory-hint">{{#if isToken}}{{localize "TRUDVANG.Npc.TokenInventoryHint"}}{{else}}{{localize "TRUDVANG.Npc.DefaultInventoryHint"}}{{/if}}</p>
+
+      <div class="npc-purse">
+        <label>{{localize "TRUDVANG.Field.CoinCopper"}} <input type="number" min="0" step="1" name="system.money.copper" value="{{system.money.copper}}" {{#unless editable}}disabled{{/unless}}></label>
+        <label>{{localize "TRUDVANG.Field.CoinSilver"}} <input type="number" min="0" step="1" name="system.money.silver" value="{{system.money.silver}}" {{#unless editable}}disabled{{/unless}}></label>
+        <label>{{localize "TRUDVANG.Field.CoinGold"}} <input type="number" min="0" step="1" name="system.money.gold" value="{{system.money.gold}}" {{#unless editable}}disabled{{/unless}}></label>
+      </div>
       <section class="panel">
         <div class="section-heading"><h2>{{localize "TRUDVANG.Section.Weapons"}}</h2>{{#if editable}}<button type="button" data-action="item-create" data-type="weapon" title="{{localize 'TRUDVANG.Action.Add'}} {{localize 'TYPES.Item.weapon'}}"><i class="fas fa-plus"></i> {{localize "TYPES.Item.weapon"}}</button>{{/if}}</div>
         <ol class="item-list npc-inventory-list">
