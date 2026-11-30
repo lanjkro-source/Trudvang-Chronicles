@@ -3151,6 +3151,7 @@
       "img": "icons/svg/fire.svg",
       "folder": "equipment",
       "system": {
+        "weight": 0.2,
         "craftMaterial": "hardMaterials",
         "lightBright": 3,
         "lightDim": 5
@@ -3162,6 +3163,8 @@
       "img": "icons/svg/light.svg",
       "folder": "equipment",
       "system": {
+        "weight": 0.5,
+        "value": 0.5,
         "craftMaterial": "hardMaterials",
         "lightBright": 5,
         "lightDim": 7
