@@ -5,16 +5,27 @@ const scope = "trudvang-chronicles";
 export const tradeCoins = ["copper","silver","gold"];
 export const blankTradeOffer = () => ({items:[],coins:{copper:0,silver:0,gold:0}});
 
-export function canTradeAs(actor,user) {
+function canTradeAs(actor,user) {
   return actor?.documentName === "Actor" && !actor.inCompendium && ["character","npc"].includes(actor.type)
     && Boolean(actor.canUserModify(user,"update"));
 }
 
-export function tradeActors(user) {
-  const tokens = globalThis.canvas?.scene?.tokens ?? [];
-  const candidates = [user.character,...game.actors,...Array.from(tokens,token=>token.actor)];
-  const eligible = candidates.filter(actor=>canTradeAs(actor,user));
+export function sharedTradeScene(sceneId,...users) {
+  const scene=typeof sceneId==="string" && game.scenes.get(sceneId);
+  return scene && users.every(user=>user?.viewedScene===scene.id) ? scene : null;
+}
+
+export function tradeActors(user,scene) {
+  const eligible=Array.from(scene?.tokens??[],token=>token.actor).filter(actor=>canTradeAs(actor,user));
   return [...new Map(eligible.map(actor=>[actor.uuid,actor])).values()];
+}
+
+export function tradeActor(user,scene,uuid) {
+  return tradeActors(user,scene).find(actor=>actor.uuid===uuid);
+}
+
+export function tradeActorName(actor) {
+  return actor?.token?.name || actor?.name;
 }
 
 export const itemQuantity = item => Number(item.system.quantity ?? 1);
@@ -67,12 +78,15 @@ function moneyUpdate(actor,coins) {
 }
 
 /** Commit both offers and both purses in a single Foundry transaction. */
-export function commitTrade(sides) {
+export function commitTrade(sides,sceneId) {
   return queueInventoryWrite(async ()=>{
     if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) return "unavailable";
-    const actors=await Promise.all(sides.map(side=>foundry.utils.fromUuid(side.actorUuid)));
     const users=sides.map(side=>game.users.get(side.userId));
-    if (actors.some((actor,index)=>!users[index]?.active || !canTradeAs(actor,users[index]))) return "changed";
+    if (users.some(user=>!user?.active)) return "changed";
+    const scene=sharedTradeScene(sceneId,...users);
+    if (!scene) return "sceneMismatch";
+    const actors=sides.map((side,index)=>tradeActor(users[index],scene,side.actorUuid));
+    if (actors.some(actor=>!actor)) return "actorUnavailable";
     const offers=sides.map((side,index)=>checkTradeOffer(actors[index],side.offer));
     if (offers.some(offer=>!offer) || actors[0].uuid===actors[1].uuid) return "changed";
     const operations=[];

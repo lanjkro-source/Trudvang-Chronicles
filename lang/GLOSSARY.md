@@ -95,7 +95,9 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Trade.Waiting` | Waiting for the other player to confirm. | En attente de la confirmation de l’autre joueur. |
 | `TRUDVANG.Trade.Review` | Review both offers before confirming. | Vérifie les deux offres avant de confirmer. |
 | `TRUDVANG.Trade.noGM` | A GM must be connected to coordinate the trade. | Un MJ doit être connecté pour coordonner l’échange. |
-| `TRUDVANG.Trade.noActor` | No eligible character is available. | Aucun personnage disponible pour l’échange. |
+| `TRUDVANG.Trade.noActor` | You do not control any eligible character on this scene. | Tu ne contrôles aucun personnage disponible pour un échange sur cette scène. |
+| `TRUDVANG.Trade.actorUnavailable` | One of the selected characters is no longer available on this scene. | Un des personnages choisis n’est plus disponible sur cette scène. |
+| `TRUDVANG.Trade.sceneMismatch` | Both players must be viewing the same scene to trade. | Les deux joueurs doivent être sur la même scène pour échanger. |
 | `TRUDVANG.Trade.declined` | The trade request was declined. | La demande d’échange a été refusée. |
 | `TRUDVANG.Trade.unavailable` | The trade is no longer available. | L’échange n’est plus disponible. |
 | `TRUDVANG.Trade.busy` | A trade with this player is already in progress. | Un échange avec ce joueur est déjà en cours. |

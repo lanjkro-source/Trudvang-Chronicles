@@ -1,11 +1,13 @@
 
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {readFile} from "node:fs/promises";
+import Handlebars from "handlebars";
 import {registerTradeQueries} from "../modules/player-trade.mjs";
-import {checkTradeOffer,commitTrade} from "../modules/trade-inventory.mjs";
+import {checkTradeOffer,commitTrade,tradeActors} from "../modules/trade-inventory.mjs";
 
 function owner(id) {
-  return {id,active:true};
+  return {id,active:true,viewedScene:"test"};
 }
 
 function actor(id,user,{silver=0,token}={}) {
@@ -31,18 +33,21 @@ function fixtures() {
   const token={documentName:"Token",id:"bob-token",parent:scene};
   const left=actor("alice-character",alice,{silver:12});
   const right=actor("bob-npc",bob,{token});
-  const resolve=new Map([left,right].map(entry=>[entry.uuid,entry]));
+  token.actor=right;
+  token.actorId=right.id;
+  scene.tokens=[{actor:left},token];
+  gm.viewedScene="another-scene";
   const writes=[];
   globalThis.CONFIG={queries:{}};
-  globalThis.game={user:gm,users};
+  globalThis.game={user:gm,users,scenes:new Map([[scene.id,scene]])};
   globalThis.foundry={
-    utils:{fromUuid:async uuid=>resolve.get(uuid)},
+    utils:{fromUuidSync:uuid=>scene.tokens.find(token=>token.actor?.uuid===uuid)?.actor},
     documents:{modifyBatch:async operations=>{
       writes.push(operations);
       return operations.map(()=>[{}]);
     }}
   };
-  return {gm,alice,bob,left,right,writes,token};
+  return {gm,alice,bob,left,right,writes,token,scene};
 }
 
 const namespace="trudvang-chronicles.trade.";
@@ -57,7 +62,7 @@ test("a private exchange resets approval on edits and commits two matching confi
   const delivered=[];
   alice.query=async (query,data)=>{
     assert.equal(query,namespace+"verify");
-    return data.challenge==="agreed-request" && data.actorUuid===left.uuid;
+    return data.challenge==="agreed-request" && data.actorUuid===left.uuid && data.sceneId==="test";
   };
   bob.query=async (query,data)=>{
     if (query===namespace+"state") {
@@ -70,8 +75,11 @@ test("a private exchange resets approval on edits and commits two matching confi
     assert.equal(await command({action:"verifyInvitation",id:data.id,key:data.key}),true);
     return {actorUuid:right.uuid};
   };
-  const request={action:"invite",senderId:alice.id,userId:bob.id,actorUuid:left.uuid};
+  const request={action:"invite",senderId:alice.id,userId:bob.id,actorUuid:left.uuid,sceneId:"test"};
   assert.equal((await command({...request,challenge:"forged"})).status,"unavailable");
+  bob.viewedScene="other";
+  assert.equal((await command({...request,challenge:"agreed-request"})).status,"sceneMismatch");
+  bob.viewedScene="test";
   const response=await command({...request,challenge:"agreed-request"});
   assert.equal(response.status,"open");
   const leftCommand=(action,revision,offer)=>command({id:response.id,key:response.key,action,revision,offer});
@@ -115,7 +123,7 @@ test("a private exchange resets approval on edits and commits two matching confi
 });
 
 test("unavailable objects, duplicates, overspending and stale offers produce no writes",async ()=>{
-  const {alice,bob,left,right,writes}=fixtures();
+  const {alice,bob,left,right,writes,scene}=fixtures();
   const arrows=item(left,"arrow",5);
   item(left,"fist",1,"weapon",{category:"natural"});
   item(left,"runeSword",1,"weapon",{sacred:{enabled:true}});
@@ -129,10 +137,87 @@ test("unavailable objects, duplicates, overspending and stale offers produce no 
   assert.equal(checkTradeOffer(left,{items:[],coins:{silver:13}}),null);
   const agreed=checkTradeOffer(left,offer("arrow",2));
   arrows.system.quantity=4;
-  const result=await commitTrade([
+  const sides=[
     {actorUuid:left.uuid,userId:alice.id,offer:agreed},
     {actorUuid:right.uuid,userId:bob.id,offer:{items:[]}}
-  ]);
-  assert.equal(result,"changed");
+  ];
+  assert.equal(await commitTrade(sides,scene.id),"changed");
+  scene.tokens.pop();
+  assert.equal(await commitTrade(sides,scene.id),"actorUnavailable");
   assert.deepEqual(writes,[]);
+});
+
+
+test("the scene list deduplicates linked tokens and excludes actors outside the scene",()=>{
+  const {gm,alice,bob,left,right,scene}=fixtures();
+  const absent=actor("absent",bob);
+  bob.character=absent;
+  game.actors=[left,right,absent];
+  scene.tokens.push({actor:left},{actor:null});
+  assert.deepEqual(tradeActors(gm,scene),[left,right]);
+  assert.deepEqual(tradeActors(alice,scene),[left]);
+  assert.deepEqual(tradeActors(bob,scene),[right]);
+});
+
+test("accepting an invitation renders the trade application with the core render-state getter", {timeout:3000}, async ()=>{
+  const {gm,alice,bob,left,right,token,scene}=fixtures();
+  game.user=bob;
+  bob.character=actor("bob-npc",bob);
+  game.i18n={lang:"en",localize:key=>key,format:key=>key};
+  const spare=actor("spare",bob);
+  scene.tokens.unshift({actor:spare});
+  game.actors=[actor("absent",bob),spare,bob.character];
+  globalThis.canvas={scene};
+  globalThis.Hooks={on:()=>{}};
+  globalThis.document={createElement:()=>({
+    set textContent(value){this.innerHTML=value.replaceAll("&","&amp;").replaceAll("<","&lt;");}
+  })};
+  globalThis.ui={notifications:{warn:()=>assert.fail("Unexpected trade warning")}};
+  token.name="Bob's token";
+  const {promise:rendered,resolve:onRender}=Promise.withResolvers();
+  class ApplicationV2 {
+    get state(){return 2;}
+    async _prepareContext(){return {};}
+    async render(options){
+      onRender({instance:this,context:await this._prepareContext(options)});
+      return this;
+    }
+  }
+  foundry.applications={api:{
+    ApplicationV2,HandlebarsApplicationMixin:base=>base,
+    DialogV2:{wait:({content,buttons})=>{
+      assert.ok(content.includes(">"+spare.name+"</option>"));
+      assert.ok(content.includes('value="'+right.uuid+'" selected>'));
+      assert.ok(!content.includes('Actor.absent'));
+      return buttons[0].callback(null,{form:{elements:{actor:{value:right.uuid}}}});
+    }}
+  }};
+  gm.query=async (name,request)=>{
+    assert.equal(name,namespace+"command");
+    assert.equal(request.action,"verifyInvitation");
+    return true;
+  };
+  const {registerPlayerTrade}=await import("../modules/player-trade-ui.mjs");
+  registerPlayerTrade();
+  const id="recipient-test", key="invitation-test";
+  const accepted=await CONFIG.queries[namespace+"invite"]({
+    id,key,sceneId:scene.id,authorityId:gm.id,senderId:alice.id,actorUuid:left.uuid,actorName:left.name
+  });
+  assert.deepEqual(accepted,{actorUuid:right.uuid});
+  const offer={items:[],coins:{copper:0,silver:0,gold:0}};
+  const state={id,status:"open",version:1,revision:0,
+    own:{userId:bob.id,actorName:token.name,actorUuid:right.uuid,offer},
+    other:{userId:alice.id,actorName:left.name,actorUuid:left.uuid,offer}
+  };
+  assert.equal(CONFIG.queries[namespace+"state"]({authorityId:gm.id,key,state}),true);
+  const {instance,context}=await rendered;
+  assert.equal(instance.state,2);
+  assert.equal(context.own.actorName,token.name);
+  assert.equal(context.other.actorName,left.name);
+  const handlebars=Handlebars.create();
+  handlebars.registerHelper("localize",key=>key);
+  const template=await readFile(new URL("../templates/app/player-trade.hbs",import.meta.url),"utf8");
+  const html=handlebars.compile(template)(context);
+  assert.match(html,/Bob&#x27;s token/);
+  assert.match(html,/data-action="approve"/);
 });

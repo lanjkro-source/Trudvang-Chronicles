@@ -1,5 +1,5 @@
 
-import {blankTradeOffer,canTradeAs,checkTradeOffer,commitTrade,visibleTradeOffer} from "./trade-inventory.mjs";
+import {blankTradeOffer,checkTradeOffer,commitTrade,sharedTradeScene,tradeActor,tradeActorName,visibleTradeOffer} from "./trade-inventory.mjs";
 
 const namespace = "trudvang-chronicles.trade.";
 const queries = {
@@ -44,7 +44,7 @@ function broadcast(session,except) {
 }
 
 function newSide(user,actor) {
-  return {userId:user.id,key:tradeKey(),actorUuid:actor?.uuid,actorName:actor?.name,offer:blankTradeOffer(),approved:false};
+  return {userId:user.id,key:tradeKey(),actorUuid:actor?.uuid,actorName:tradeActorName(actor),offer:blankTradeOffer(),approved:false};
 }
 
 function reapSessions() {
@@ -67,30 +67,34 @@ export function onTradeUserDisconnected(user,onState) {
   }
 }
 
-async function inviteOnAuthority({senderId,userId,actorUuid,challenge}) {
+async function inviteOnAuthority({senderId,userId,actorUuid,sceneId,challenge}) {
   reapSessions();
   const user=byId(userId),sender=byId(senderId);
   if (!user?.active || !sender?.active || sender===user || !challenge) return invalid("unavailable");
-  const matches=await endpoint(sender,queries.verify,{purpose:"request",senderId,userId,actorUuid,challenge});
+  const matches=await endpoint(sender,queries.verify,{purpose:"request",senderId,userId,actorUuid,sceneId,challenge});
   if (!matches) return invalid("unavailable");
-  const actor=typeof actorUuid==="string" && await foundry.utils.fromUuid(actorUuid);
-  if (!canTradeAs(actor,sender)) return invalid("noActor");
+  const scene=sharedTradeScene(sceneId,sender,user);
+  if (!scene) return invalid("sceneMismatch");
+  const actor=tradeActor(sender,scene,actorUuid);
+  if (!actor) return invalid("actorUnavailable");
   if ([...sessions.values()].some(session=>["invited","open"].includes(session.status)
     && session.sides.some(side=>side.userId===userId) && session.sides.some(side=>side.userId===senderId))) return invalid("busy");
   const left=newSide(sender,actor),right=newSide(user);
-  const session={id:tradeKey(),authorityId:game.user.id,sides:[left,right],status:"invited",revision:0,version:0,
+  const session={id:tradeKey(),authorityId:game.user.id,sceneId,sides:[left,right],status:"invited",revision:0,version:0,
     updatedAt:Date.now(),queue:Promise.resolve()};
   sessions.set(session.id,session);
   try {
     const response=await endpoint(user,queries.invite,{id:session.id,key:right.key,authorityId:session.authorityId,
-      senderId,actorUuid:actor.uuid,actorName:actor.name},inviteTimeout);
+      senderId,sceneId,actorUuid:actor.uuid,actorName:left.actorName},inviteTimeout);
     if (!response?.actorUuid) return invalid("declined");
-    const recipient=typeof response.actorUuid==="string" && await foundry.utils.fromUuid(response.actorUuid);
-    const source=await foundry.utils.fromUuid(actorUuid);
-    if (!canTradeAs(recipient,user) || !canTradeAs(source,sender) || recipient.uuid===source.uuid
-      || !sender.active || !user.active || authority()?.id!==session.authorityId) return invalid("changed");
+    const currentScene=sharedTradeScene(sceneId,sender,user);
+    if (!currentScene) return invalid("sceneMismatch");
+    const recipient=tradeActor(user,currentScene,response.actorUuid);
+    const source=tradeActor(sender,currentScene,actorUuid);
+    if (!recipient || !source || recipient.uuid===source.uuid) return invalid("actorUnavailable");
+    if (!sender.active || !user.active || authority()?.id!==session.authorityId) return invalid("changed");
     right.actorUuid=recipient.uuid;
-    right.actorName=recipient.name;
+    right.actorName=tradeActorName(recipient);
     session.status="open";
     touch(session);
     broadcast(session,senderId);
@@ -119,10 +123,11 @@ async function updateOnAuthority(session,side,request) {
     session.status="cancelled";
   } else {
     if (request.revision!==session.revision) return {...view(session,side),error:"revised"};
-    const actor=await foundry.utils.fromUuid(side.actorUuid);
-    const user=byId(side.userId);
-    if (!canTradeAs(actor,user)) return {...view(session,side),error:"noActor"};
-    if (session.status!=="open") return view(session,side);
+    const user=byId(side.userId),otherUser=byId(other.userId);
+    const scene=sharedTradeScene(session.sceneId,user,otherUser);
+    if (!scene) return {...view(session,side),error:"sceneMismatch"};
+    const actor=tradeActor(user,scene,side.actorUuid);
+    if (!actor || !tradeActor(otherUser,scene,other.actorUuid)) return {...view(session,side),error:"actorUnavailable"};
     if (request.action==="offer") {
       const offer=checkTradeOffer(actor,request.offer);
       if (!offer) return {...view(session,side),error:"invalidOffer"};
@@ -136,7 +141,7 @@ async function updateOnAuthority(session,side,request) {
       side.approved=true;
       if (other.approved) {
         session.status="committing";
-        const outcome=await commitTrade(session.sides).catch(error=>{
+        const outcome=await commitTrade(session.sides,session.sceneId).catch(error=>{
           console.error("Trudvang | Trade validation failed",error);
           return "failed";
         });
@@ -183,7 +188,7 @@ export function registerTradeQueries({chooseRecipient,onState}) {
   CONFIG.queries[queries.verify]=request=>{
     const expected=pendingRequests.get(request?.challenge);
     return Boolean(expected && request.purpose==="request" && game.user.id===request.senderId
-      && expected.userId===request.userId && expected.actorUuid===request.actorUuid);
+      && expected.userId===request.userId && expected.actorUuid===request.actorUuid && expected.sceneId===request.sceneId);
   };
   CONFIG.queries[queries.invite]=async request=>{
     const gm=authority();
@@ -203,13 +208,13 @@ export function registerTradeQueries({chooseRecipient,onState}) {
   };
 }
 
-export async function requestTrade(user,actorUuid,onState) {
+export async function requestTrade(user,actorUuid,sceneId,onState) {
   const gm=authority();
   if (!gm?.active) return "noGM";
   const challenge=tradeKey();
-  pendingRequests.set(challenge,{userId:user.id,actorUuid});
+  pendingRequests.set(challenge,{userId:user.id,actorUuid,sceneId});
   try {
-    const result=await endpoint(gm,queries.command,{action:"invite",senderId:game.user.id,userId:user.id,actorUuid,challenge},inviteTimeout+15_000);
+    const result=await endpoint(gm,queries.command,{action:"invite",senderId:game.user.id,userId:user.id,actorUuid,sceneId,challenge},inviteTimeout+15_000);
     if (result?.status!=="open") return result?.status ?? "unavailable";
     const link={id:result.id,authorityId:gm.id,key:result.key};
     links.set(result.id,link);

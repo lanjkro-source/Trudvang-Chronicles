@@ -1,7 +1,7 @@
 
 import {escapeHtml,escapeAttribute} from "./helpers.mjs";
 import {closeTrade,onTradeUserDisconnected,registerTradeQueries,requestTrade,sendTradeCommand} from "./player-trade.mjs";
-import {canTradeItem,coinBalance,itemQuantity,tradeActors,tradeCoins} from "./trade-inventory.mjs";
+import {canTradeItem,coinBalance,itemQuantity,tradeActorName,tradeActors,tradeCoins} from "./trade-inventory.mjs";
 
 const key = suffix => "TRUDVANG.Trade."+suffix;
 const local = suffix => game.i18n.localize(key(suffix));
@@ -10,16 +10,14 @@ const pending = new Set(), windows = new Map();
 let TradeWindow;
 
 const warn = status => ui.notifications.warn(local(status));
-function actorName(actor) {
-  return actor.isToken ? actor.token?.name || actor.name : actor.name;
-}
-
-async function chooseActor({prompt,button,excluded}) {
-  const actors=tradeActors(game.user).filter(actor=>actor.uuid!==excluded);
+async function chooseActor({prompt,button,scene,excluded}) {
+  const actors=tradeActors(game.user,scene).filter(actor=>actor.uuid!==excluded);
   if (!actors.length) { warn("noActor");return null; }
-  const defaultUuid=game.user.character?.uuid;
+  const assigned=game.user.character;
+  const defaultActor=actors.find(actor=>actor.uuid===assigned?.uuid)
+    ?? actors.find(actor=>assigned && actor.token?.actorId===assigned.id);
   const options=actors.map(actor=>'<option value="'+escapeAttribute(actor.uuid)+'"'
-    +(actor.uuid===defaultUuid?' selected':'')+'>'+escapeHtml(actorName(actor))+'</option>').join("");
+    +(actor===defaultActor?' selected':'')+'>'+escapeHtml(tradeActorName(actor))+'</option>').join("");
   return foundry.applications.api.DialogV2.wait({
     classes:["trudvang","dialog"],window:{title:local("Title")},
     content:'<div class="roll-dialog"><p>'+escapeHtml(prompt)+'</p><div class="form-group"><label>'
@@ -35,19 +33,23 @@ async function chooseActor({prompt,button,excluded}) {
 async function chooseRecipient(request) {
   const sender=game.users.get(request.senderId);
   if (!sender) return null;
+  const scene=globalThis.canvas?.scene;
+  if (scene?.id!==request.sceneId) { warn("sceneMismatch");return null; }
   return chooseActor({prompt:game.i18n.format(key("Invitation"),{player:sender.name,actor:request.actorName}),
-    button:local("Accept"),excluded:request.actorUuid});
+    button:local("Accept"),scene,excluded:request.actorUuid});
 }
 
 async function beginTrade(user) {
   if (pending.has(user.id)) return;
   if (!game.users.activeGM?.active) return warn("noGM");
+  const scene=globalThis.canvas?.scene;
+  if (!scene || user.viewedScene!==scene.id) return warn("sceneMismatch");
   pending.add(user.id);
   try {
-    const actorUuid=await chooseActor({prompt:game.i18n.format(key("ChooseSource"),{player:user.name}),button:local("Send")});
+    const actorUuid=await chooseActor({prompt:game.i18n.format(key("ChooseSource"),{player:user.name}),button:local("Send"),scene});
     if (!actorUuid) return;
     ui.notifications.info(game.i18n.format(key("Sent"),{player:user.name}));
-    const result=await requestTrade(user,actorUuid,presentTrade);
+    const result=await requestTrade(user,actorUuid,scene.id,presentTrade);
     if (result!=="open") warn(result);
   } catch (error) {
     console.error("Trudvang | Could not start a trade",error);
@@ -87,7 +89,12 @@ function presentTrade(state) {
   else {
     const trade=new TradeWindow(state);
     windows.set(state.id,trade);
-    void trade.render({force:true});
+    trade.render({force:true}).catch(error=>{
+      windows.delete(state.id);
+      void closeTrade(state.id);
+      console.error("Trudvang | Could not render the trade window",error);
+      warn("unavailable");
+    });
   }
 }
 
@@ -122,23 +129,23 @@ function createTradeWindowClass() {
 
     constructor(state) {
       super({id:"trudvang-trade-"+state.id,window:{title:local("Title")}});
-      this.state=state;
+      this.tradeState=state;
       this.draft=structuredClone(state.own.offer);
     }
 
-    get actor() { return foundry.utils.fromUuidSync(this.state.own.actorUuid); }
-    get dirty() { return !sameOffer(this.draft,this.state.own.offer); }
+    get actor() { return foundry.utils.fromUuidSync(this.tradeState.own.actorUuid); }
+    get dirty() { return !sameOffer(this.draft,this.tradeState.own.offer); }
 
     receive(state) {
       const wasDirty=this.dirty;
-      this.state=state;
+      this.tradeState=state;
       if (!wasDirty || sameOffer(this.draft,state.own.offer)) this.draft=structuredClone(state.own.offer);
       if (state.status==="open") void this.render({force:true});
     }
 
     async _prepareContext(options) {
       const base=await super._prepareContext(options);
-      const {own,other}=this.state, actor=this.actor, balance=actor?coinBalance(actor):{};
+      const {own,other}=this.tradeState, actor=this.actor, balance=actor?coinBalance(actor):{};
       const offered=new Set(this.draft.items.map(row=>row.id));
       const availableItems=Array.from(actor?.items??[]).filter(item=>canTradeItem(item)&&!offered.has(item.id))
         .map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,game.i18n.lang));
@@ -157,8 +164,8 @@ function createTradeWindowClass() {
 
     statusKey() {
       if (this.dirty) return key("Unsaved");
-      if (this.state.error) return key(this.state.error);
-      return key(this.state.own.approved?"Waiting":"Review");
+      if (this.tradeState.error) return key(this.tradeState.error);
+      return key(this.tradeState.own.approved?"Waiting":"Review");
     }
 
     _onRender(context,options) {
@@ -208,18 +215,18 @@ function createTradeWindowClass() {
       this.busy=true;
       this.refreshControls();
       try {
-        const result=await sendTradeCommand(this.state.id,{action,revision:this.state.revision,...payload},presentTrade);
+        const result=await sendTradeCommand(this.tradeState.id,{action,revision:this.tradeState.revision,...payload},presentTrade);
         if (!["open","completed","cancelled"].includes(result)) warn(result);
       } finally {
         this.busy=false;
-        if (this.rendered && this.state.status==="open") void this.render();
+        if (this.rendered && this.tradeState.status==="open") void this.render();
       }
     }
 
     _onClose(options) {
       super._onClose(options);
-      windows.delete(this.state.id);
-      if (this.state.status==="open") void closeTrade(this.state.id);
+      windows.delete(this.tradeState.id);
+      if (this.tradeState.status==="open") void closeTrade(this.tradeState.id);
     }
   };
 }

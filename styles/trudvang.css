@@ -1396,14 +1396,24 @@ button.trudvang-transformation-link:hover { filter: brightness(1.2); }
 
 
 #players .trudvang-player-trade {
+  align-items: center;
   background: transparent;
+  block-size: 1em;
   border: 0;
+  box-shadow: none;
   color: inherit;
-  flex: 0 0 24px;
-  height: 24px;
+  display: inline-flex;
+  flex: none;
+  font-size: 1em;
+  inline-size: 1em;
+  justify-content: center;
+  line-height: 1;
   margin-inline-start: auto;
+  min-block-size: 0;
+  min-inline-size: 0;
   padding: 0;
 }
+#players .trudvang-player-trade i { font-size: .85em; margin: 0; }
 
 .trade-window .window-content { overflow: auto; }
 .trade-window .trade-content {
