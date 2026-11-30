@@ -33,7 +33,8 @@
     },
     "Actor": {
       "character": "Personnage",
-      "npc": "PNJ"
+      "npc": "PNJ",
+      "group": "Groupe"
     },
     "Item": {
       "weapon": "Arme",
@@ -50,6 +51,18 @@
     }
   },
   "TRUDVANG": {
+    "Group": {
+      "Name": "Groupe",
+      "Item": "Objet",
+      "UnitWeight": "Poids unit. (kg)",
+      "UnitValue": "Valeur unit. (pa)",
+      "SelectItem": "Sélectionner {name}",
+      "SelectionTotals": "Sélection · {weight} kg · {value} pa",
+      "DeleteItem": "Retirer {name} de l’inventaire du groupe ?",
+      "CarryingHint": "Limite de poids porté : 35 kg + (2 kg × Force effective).",
+      "CarryingExcess": "Dépassement de {weight} kg. Malus : −{penalty}.",
+      "MovementLimit": "Tu as atteint ta limite de mouvement en surcharge pour ce tour."
+    },
     "Trade": {
       "Title": "Échange",
       "Actor": "Personnage",
@@ -171,6 +184,7 @@
       "Trained": "{animal} : apprentissage accompli ({completed}/{required} réussites)."
     },
     "Sheets": {
+      "Group": "Fiche de groupe",
       "Character": "Feuille de personnage",
       "Npc": "Feuille de PNJ",
       "Item": "Feuille d'objet",
@@ -2580,6 +2594,11 @@
           "Name": "Or abdominal de firdtursir",
           "Description": "Contrairement aux autres géants, les firdtursirs ont véritablement de l’or dans le ventre. Dans la plupart des cas, il n’y en a pas beaucoup, mais l’or est d’un type spécial que l’on ne trouve nulle part ailleurs. Une fois raffiné et travaillé, il devient beaucoup plus dur et plus léger que l’or normal. Les armes forgées dans cet or sont légères et très affûtées. De plus, elles bénéficient d’une solidité qui leur permet de résister aux dégâts (+1 VP/10 PS)."
         },
+        "Overloaded": {
+          "Name": "Surchargé",
+          "Summary": "−1 à toutes les actions et −1 m de mouvement par degré.",
+          "Description": "<p>Chaque tranche de 2 kg entamée au-delà de la limite de poids porté impose −1 à toutes les actions et à l’initiative, et retire 1 m de mouvement. La surcharge ne peut réduire un mouvement disponible en dessous de 1 m.</p>"
+        },
         "Fatigued": {
           "Name": "Fatigué",
           "Summary": "−1 à toutes les actions par degré.",
@@ -2826,6 +2845,9 @@
         }
       },
       "Actor": {
+        "Group": {
+          "Name": "Groupe"
+        },
         "Galtir": {
           "Name": "Galtir",
           "Description": "Un humanoïde bestial pourvu de défenses. Ce spécimen standard possède 23 points de santé, Dextérité -1, Intelligence -4 et Force +2."

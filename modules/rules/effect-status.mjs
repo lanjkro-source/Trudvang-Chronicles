@@ -9,9 +9,12 @@ export function effectStatus(actor, {localize = key => key} = {}) {
   const temporary=temporaryHealthState(actor),temporaryHP=temporary.current;
   const temporaryHint = layers.map(({effect,maximum}) => `${effect.name} ${maximum>0?"+":""}${maximum}`).join(" · ");
   const nativeEffects=Array.from(actor.allApplicableEffects?.()??actor.effects??[]).filter(e=>!e.disabled&&!e.isSuppressed&&!e.duration?.expired);
-  const nativeMovement=nativeEffects.some(e=>Array.from(e.system?.changes??[]).some(c=>["system.modifiers.movement","system.effective.traits.dexterity"].includes(c.key)));
+  const nativeMovement=nativeEffects.some(e=>Array.from(e.system?.changes??[]).some(c=>["system.modifiers.movement","system.modifiers.overloadMovement","system.effective.traits.dexterity"].includes(c.key)));
   const movementChanged = profile.movements.length || nativeMovement || Number(actor.system.modifiers?.movement);
-  const nativeHint=effectContributionText(effectContributions(actor,"system.modifiers.movement",{total:actor.system.modifiers?.movement??0}));
+  const nativeHint=effectContributionText([
+    ...effectContributions(actor,"system.modifiers.movement",{total:actor.system.modifiers?.movement??0}),
+    ...effectContributions(actor,"system.modifiers.overloadMovement",{total:actor.system.modifiers?.overloadMovement??0})
+  ]);
   const movement = movementChanged ? Object.entries(actor.transformationMovement ?? {land: actor.system.movement?.current ?? 0})
     .map(([mode,value]) => ({label: localize(`TRUDVANG.Transformation.Modes.${mode}`), value,
       distance: actor.transformationMovementRows?.find(row=>row.mode===mode)?.distance ?? `1 m`,

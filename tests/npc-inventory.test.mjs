@@ -22,7 +22,7 @@ test("NPC material inventories accept all equipment, not knowledge or natural pr
 });
 
 test("bestiary creatures replace the eight starters and have independent token inventories", () => {
-  assert.deepEqual(content.actors, []);
+  assert.deepEqual(content.actors.filter(actor => actor.type === "npc"), []);
   assert.equal(content.folders.creatures, undefined);
   for (const actor of bestiary) {
     assert.ok(Array.isArray(actor.items));

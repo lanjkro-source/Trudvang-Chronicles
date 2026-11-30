@@ -1,0 +1,44 @@
+<div class="trudvang-sheet group-sheet-body">
+  <div class="section-heading">
+    {{#if editable}}<input type="text" name="name" value="{{actor.name}}" aria-label="{{localize 'TRUDVANG.Group.Name'}}">
+    {{else}}<h2>{{actor.name}}</h2>{{/if}}
+  </div>
+  <div class="panel group-purse">
+    {{#each coins}}
+      <label>{{localize label}} <input type="number" name="{{key}}" value="{{value}}" min="0" step="1" {{#unless @root.editable}}disabled{{/unless}}></label>
+    {{/each}}
+  </div>
+
+  <section class="panel group-inventory">
+    <div class="section-heading">
+      <h2>{{localize "TRUDVANG.Trade.Inventory"}}</h2>
+      {{#if editable}}<button type="button" data-action="item-create"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "TRUDVANG.Action.Add"}}</button>{{/if}}
+    </div>
+    <div class="group-item-row group-item-head" aria-hidden="true">
+      <span></span><span></span><span>{{localize "TRUDVANG.Group.Item"}}</span><span>{{localize "TRUDVANG.Field.Quantity"}}</span>
+      <span>{{localize "TRUDVANG.Group.UnitWeight"}}</span><span>{{localize "TRUDVANG.Group.UnitValue"}}</span><span></span>
+    </div>
+    <ol class="item-list group-inventory-list">
+      {{#each items}}
+      <li class="group-item-row" data-item-id="{{id}}">
+        <input type="checkbox" data-group-select aria-label="{{localize 'TRUDVANG.Group.SelectItem' name=name}}" {{#if selected}}checked{{/if}}>
+        <img src="{{img}}" alt="">
+        <button type="button" class="item-name" data-action="item-edit">{{name}}</button>
+        <input type="number" min="0" step="1" value="{{quantity}}" data-group-quantity aria-label="{{localize 'TRUDVANG.Field.Quantity'}}"
+          {{#if fixedQuantity}}readonly{{/if}} {{#unless @root.editable}}disabled{{/unless}}>
+        <span>{{weight}}</span>
+        <span>{{value}}</span>
+        {{#if @root.editable}}<button type="button" data-action="item-delete" title="{{localize 'TRUDVANG.Action.Delete'}}"
+          aria-label="{{localize 'TRUDVANG.Action.Delete'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+      </li>
+      {{else}}<li class="empty">{{localize "TRUDVANG.Trade.NoItems"}}</li>{{/each}}
+    </ol>
+    <output data-group-totals aria-live="polite">{{selectionTotals}}</output>
+  </section>
+
+  <section class="panel editor-panel">
+    <h2>{{localize "TRUDVANG.Section.Notes"}}</h2>
+    {{#if editable}}<prose-mirror name="system.notes" value="{{notes}}" data-document-uuid="{{actor.uuid}}" toggled>{{{enrichedNotes}}}</prose-mirror>
+    {{else}}<div class="editor-content">{{{enrichedNotes}}}</div>{{/if}}
+  </section>
+</div>

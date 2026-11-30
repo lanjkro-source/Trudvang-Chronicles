@@ -30,7 +30,7 @@ test("invalid or missing sizes leave normal Foundry token defaults intact", () =
 
 test("the eight starter prototypes use the same footprint as automatic token creation", () => {
   const content = JSON.parse(readFileSync(new URL("../data/starter-content.json", import.meta.url), "utf8"));
-  for (const actor of content.actors) {
+  for (const actor of content.actors.filter(entry => entry.type === "npc")) {
     const dimensions = creatureTokenDimensions(actor.system.details.size);
     assert.equal(actor.prototypeToken.width, dimensions.width, actor.nameKey);
     assert.equal(actor.prototypeToken.height, dimensions.height, actor.nameKey);

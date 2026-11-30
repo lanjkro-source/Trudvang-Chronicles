@@ -37,7 +37,7 @@ export class TrudvangItem extends BaseItem {
       const {applyTransformation} = await import("../transformations.mjs");
       return applyTransformation(this.actor ?? globalThis.canvas?.tokens?.controlled?.find(t=>t.actor?.isOwner)?.actor ?? game.user.character, this.system.catalogId, {source:this});
     }
-    if (this.actor) return this.actor.rollItem(this);
+    if (this.actor && this.actor.type !== "group") return this.actor.rollItem(this);
     return this.toChat();
   }
 

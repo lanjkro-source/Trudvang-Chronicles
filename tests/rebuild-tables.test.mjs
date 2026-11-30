@@ -68,9 +68,9 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75]) test(`version 76 refreshes the relevant starter journals from version ${previousVersion}`, async t => {
-  const previous = globalThis.game;
-  t.after(() => {globalThis.game = previous;});
+for (const previousVersion of [74, 75, 76]) test(`version 77 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+  const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
+  t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
   const scope = "trudvang-chronicles";
   const changed = new Map();
@@ -87,15 +87,53 @@ for (const previousVersion of [74, 75]) test(`version 76 refreshes the relevant 
           update:async data => changed.set(id, data["text.content"])}
       ]};
   }
-  globalThis.game = {i18n:{lang:"fr",localize,format}, journal:["warrior","joaringFaith","human","environment"].map(journal),
+
+  const folders = [];
+  folders.get = id => folders.find(folder => folder.id === id);
+  const actors = [], actorWrites = [], items = [];
+  if (previousVersion === 76) actors.push({type:"group", name:"Convoi", getFlag:()=>"TRUDVANG.Content.Actor.Group",
+    system:{notes:"Notes existantes",money:{gold:5}},items:[{id:"retained"}],
+    async update(data) { actorWrites.push(data); }});
+  globalThis.Folder = {async create(data) {
+    const folder = {...data, id:"folder"+folders.length, getFlag:(_scope,key)=>data.flags[scope]?.[key]};
+    folders.push(folder);
+    return folder;
+  }};
+  globalThis.Actor = {async createDocuments(data) {
+    actors.push(...data);
+  }};
+  globalThis.Item = {async createDocuments(data) {
+    items.push(...data);
+  }};
+  globalThis.ui = {notifications:{error:(_message)=>assert.fail("Starter migration failed")}};
+  globalThis.fetch=async url=>{
+    const relative=url.split("/").slice(2).join("/");
+    return {ok:true, json: async ()=>JSON.parse(readFileSync(new URL("../"+relative,import.meta.url), "utf8"))};
+  };
+  globalThis.game = {folders,actors,items,i18n:{lang:"fr",localize,format}, journal:["warrior","joaringFaith","human","environment"].map(journal),
     settings:{get:(_scope,key)=>settings.get(key), async set(namespace,key,value) {
       assert.equal(namespace,scope);
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),76);
-  assert.deepEqual([...changed.keys()], previousVersion === 74 ? ["warrior","joaringFaith"] : ["warrior"]);
-  assert.ok(changed.get("warrior").includes("</p><p>À la création, cet archétype accorde 50 points de création supplémentaires"));
+  assert.equal(settings.get("starterContentVersion"),77);
+  assert.equal(actors.length,1);
+  assert.equal(actors[0].type,"group");
+  const grant=previousVersion === 76 ? actorWrites[0] : actors[0];
+  assert.equal(grant.ownership.default,3);
+  assert.equal(folders.get(grant.folder).name,"Joueurs");
+  if (previousVersion === 76) {
+    assert.equal(grant.name,undefined);
+    assert.equal(grant.system,undefined);
+    assert.equal(grant.items,undefined);
+    assert.equal(actors[0].system.money.gold,5);
+  }
+  assert.equal(items.length,1);
+  assert.equal(items[0].name,"Surchargé");
+  assert.equal(items[0].ownership.default,0);
+  assert.equal(folders.get(items[0].folder).name,"Nature");
+  assert.deepEqual([...changed.keys()], previousVersion === 74 ? ["warrior","joaringFaith"] : previousVersion === 75 ? ["warrior"] : []);
+  if (previousVersion < 76) assert.ok(changed.get("warrior").includes("</p><p>À la création, cet archétype accorde 50 points de création supplémentaires"));
   if (previousVersion === 74) assert.match(changed.get("joaringFaith"), /<h2>Panthéon<\/h2>/);
   assert.equal(await importStarterContent(),false);
 });

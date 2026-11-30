@@ -170,7 +170,7 @@
           <label title="{{localize 'TRUDVANG.Field.CoinSilver'}}">Ag<input name="system.money.silver" type="number" min="0" max="9999" value="{{system.money.silver}}"></label>
           <label title="{{localize 'TRUDVANG.Field.CoinGold'}}">Or<input name="system.money.gold" type="number" min="0" max="9999" value="{{system.money.gold}}"></label>
         </div>
-        <div class="weight-compact">{{localize "TRUDVANG.Field.TotalWeight"}}: <strong>{{totalWeight}} kg</strong></div>
+        <div class="weight-compact {{#if overloaded}}is-overloaded{{/if}}" title="{{carryingHint}}">{{localize "TRUDVANG.Field.TotalWeight"}}: <strong>{{totalWeight}} / {{carryingLimit}} kg</strong>{{#if overloaded}} <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>{{/if}}</div>
       </section>
       <section class="panel">
         <div class="section-heading">

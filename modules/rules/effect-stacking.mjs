@@ -1,3 +1,5 @@
+import {OVERLOAD_ID} from "./carrying-load.mjs";
+
 export const FATIGUED_ITEM = "trudvang-fatigued";
 export const GRADED_EFFECT_IDS = new Set([FATIGUED_ITEM, "trudvang-hungry", "trudvang-thirsty"]);
 export const isGradedState = effect => GRADED_EFFECT_IDS.has(effect?.system?.stackId);
@@ -46,10 +48,9 @@ export function effectStackId(effect) {
 export const PERMANENT_RELIGION_EFFECT_IDS = new Set(["trudvang-serment-de-sang", "trudvang-parjure"]);
 
 /** Reference items the GM can drop on an actor to raise the degree of a graded
- * state. The three GM states are graded states (their own per-degree roll
- * penalty); the permanent religion effects scale their max-HP penalty by
- * degree like any other cumulative effect. */
-export const STACKABLE_EFFECT_IDS = new Set([...GRADED_EFFECT_IDS, ...PERMANENT_RELIGION_EFFECT_IDS]);
+ * state. Fatigue, hunger and thirst implement their own per-degree rule. Overload
+ * and the religion marks scale their changes through the regular stacking logic. */
+export const STACKABLE_EFFECT_IDS = new Set([...GRADED_EFFECT_IDS, OVERLOAD_ID, ...PERMANENT_RELIGION_EFFECT_IDS]);
 
 /** Permanent religion effects carry the trudvang-chronicles.permanent flag and
  * are guarded wherever they can be edited or removed. */

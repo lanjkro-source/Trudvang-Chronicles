@@ -1,3 +1,4 @@
+import {isAutomaticOverload} from "./rules/carrying-load.mjs";
 import {deleteEffectOnce} from './effect-deletion.mjs';
 import {isSacredInscriptionFailure} from './effects-summary.mjs';
 import {equipmentGrantActive} from './rules/granted-equipment.mjs';
@@ -127,6 +128,7 @@ export class TrudvangActiveEffect extends BaseActiveEffect {
   }
 
   get isSuppressed() {
+    if (this.transfer && this.parent?.documentName === "Item" && this.parent.parent?.type === "group") return true;
     if(this.parent?.documentName==='Item'&&!equipmentGrantActive(this.parent))return true;
     if(this.parent?.documentName==='Item'&&this.parent.flags?.['trudvang-chronicles']?.inventoryTransfer)return true;
     if (super.isSuppressed || isVisionBlindnessSuspended(this)) return true;
@@ -175,6 +177,7 @@ export class TrudvangActiveEffect extends BaseActiveEffect {
   }
 
   async _preUpdate(data, options, user) {
+    if (isAutomaticOverload(this) && !options?.trudvangStatusSync) return false;
     if(isSacredInscriptionFailure(this)){
       if(data.disabled===true||data.transfer===true)ui.notifications.warn(game.i18n.localize('TRUDVANG.Sacred.FailurePermanent'));
       delete data.disabled;delete data.transfer;
@@ -238,6 +241,7 @@ export class TrudvangActiveEffect extends BaseActiveEffect {
     // keeps a deletable copy of the rule.
     if(isSacredInscriptionFailure(this)&&!options?.trudvangSacredDelete){ui.notifications.warn(game.i18n.localize('TRUDVANG.Sacred.FailurePermanent'));return false;}
     const parent = this.parent;
+    if (isAutomaticOverload(this) && !options?.trudvangStatusSync && !isActorDeleting(parent)) return false;
     const ownedByActor = parent?.documentName === "Actor" && !parent?.isToken;
     if (isPermanentMark(this) && ownedByActor && !isActorDeleting(parent)) {
       ui.notifications.warn(game.i18n.localize("TRUDVANG.Effect.PermanentCannotDelete"));

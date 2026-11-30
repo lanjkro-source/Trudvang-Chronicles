@@ -1,5 +1,6 @@
 import {actorStateStatuses} from "./rules/actor-status-resolver.mjs";
 import {bodyHealthPersistence} from "./rules/body-health.mjs";
+import {automaticOverloadData, carryingLoad, isAutomaticOverload, OVERLOAD_ID} from "./rules/carrying-load.mjs";
 import {syncReligionEffects} from "./religion-effects.mjs";
 
 const systemId = "trudvang-chronicles";
@@ -67,8 +68,33 @@ async function synchronize(actor) {
       remove.push(...existing.filter(effect => effect !== keep).map(effect => effect.id));
     }
   }
-  // Only our own markers are changed; manual statuses, item effects and
-  // Sacrilege are never removed or rewritten by this synchronization.
+  if (actor.type === "character") {
+    const {degree} = carryingLoad(actor);
+    const automatic = effects.filter(isAutomaticOverload);
+    if (!degree) remove.push(...automatic.map(effect => effect.id));
+    else {
+      const matching = effects.filter(effect => isAutomaticOverload(effect) || effect.system?.stackId === OVERLOAD_ID);
+      const keep = automatic[0] ?? matching[0];
+      const data = automaticOverloadData(degree);
+      if (!keep) create.push(data);
+      else {
+        const source = keep._source ?? keep;
+        const sameChanges = data.system.changes.length === keep.system?.changes?.length && data.system.changes.every((change, index) => {
+          const current = keep.system.changes[index];
+          return current.key === change.key && current.type === change.type && String(current.value) === change.value
+            && current.priority === change.priority;
+        });
+        if (!isAutomaticOverload(keep) || keep.disabled || keep.transfer || keep.showIcon !== data.showIcon
+          || keep.system.degree !== degree || keep.system.stacking !== data.system.stacking || !sameChanges
+          || source.name !== data.name || source.description !== data.description || keep.img !== data.img
+          || source.duration?.value != null || keep.duration?.expired || keep.duration?.expiry || keep.system?.stages?.length) {
+          update.push({_id: keep.id, ...data});
+        }
+        remove.push(...matching.filter(effect => effect !== keep).map(effect => effect.id));
+      }
+    }
+  }
+  // Other manually applied effects, item effects, and Sacrilege stay untouched.
   // Foundry mutates operation options (parentUuid, updates, etc.). A shared
   // object can retain an ActorDelta parent and misroute the next Actor update.
   if (remove.length) await actor.deleteEmbeddedDocuments("ActiveEffect", remove, {...syncOptions});

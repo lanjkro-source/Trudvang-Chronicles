@@ -155,6 +155,61 @@
   },
   "items": [
     {
+      "nameKey": "TRUDVANG.Content.Item.Overloaded.Name",
+      "type": "effect",
+      "folder": "gmNature",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "catalogId": "trudvang-overloaded",
+        "summaryKey": "TRUDVANG.Content.Item.Overloaded.Summary",
+        "descriptionKey": "TRUDVANG.Content.Item.Overloaded.Description"
+      },
+      "effects": [
+        {
+          "nameKey": "TRUDVANG.Content.Item.Overloaded.Name",
+          "descriptionKey": "TRUDVANG.Content.Item.Overloaded.Description",
+          "type": "effect",
+          "img": "icons/svg/item-bag.svg",
+          "transfer": false,
+          "duration": {
+            "value": null,
+            "units": "rounds",
+            "expiry": null,
+            "expired": false
+          },
+          "system": {
+            "stackId": "trudvang-overloaded",
+            "stacking": "stack",
+            "degree": 1,
+            "stages": [],
+            "changes": [
+              {
+                "key": "system.modifiers.rolls.allActions",
+                "type": "add",
+                "value": "-1",
+                "priority": 20,
+                "phase": "initial"
+              },
+              {
+                "key": "system.modifiers.rolls.initiative",
+                "type": "add",
+                "value": "-1",
+                "priority": 20,
+                "phase": "initial"
+              },
+              {
+                "key": "system.modifiers.overloadMovement",
+                "type": "add",
+                "value": "-1",
+                "priority": 20,
+                "phase": "initial"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "nameKey": "TRUDVANG.Content.Item.Fatigued.Name",
       "type": "effect",
       "folder": "gmNature",
@@ -6922,5 +6977,12 @@
       ]
     }
   ],
-  "actors": []
+  "actors": [
+    {
+      "type": "group",
+      "nameKey": "TRUDVANG.Content.Actor.Group.Name",
+      "folder": "characters",
+      "img": "icons/svg/item-bag.svg"
+    }
+  ]
 }

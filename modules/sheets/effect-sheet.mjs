@@ -4,6 +4,7 @@ import {annotateRuleTestDescription, performRuleTest, ruleTestsForDocument, rule
 import {bindTitleSharing, bindSheetListMenus} from "../chat-sharing.mjs";
 import {effectChangePhase} from "../rules/effect-contributions.mjs";
 import {effectChangesSource} from "../rules/effect-source.mjs";
+import {isAutomaticOverload} from "../rules/carrying-load.mjs";
 import {isGradedEffect, isGradedState, effectDegree, isPermanentMark} from "../rules/effect-stacking.mjs";
 import {normalizeEffectDuration, normalizeEffectStage} from "../rules/effect-duration.mjs";
 import {EFFECT_RULE_KEYS,EFFECT_RULE_PREFIX,changesFromRules,hasProfileChanges,validProfileChange} from "../rules/effect-rule-changes.mjs";
@@ -21,6 +22,7 @@ const DURATION_UNITS = ["rounds", "turns", "seconds", "minutes", "hours", "days"
 
 export class TrudvangEffectSheet extends ActiveEffectConfig {
   get isEditable() {
+    if (isAutomaticOverload(this.document)) return false;
     const pack = this.document?.pack;
     if (pack && game.packs?.get(pack)?.locked) return false;
     return this.document?.canUserModify?.(game.user, "update") ?? super.isEditable;
@@ -210,7 +212,7 @@ export class TrudvangEffectSheet extends ActiveEffectConfig {
         "system.modifiers.rolls.movementActions", "system.modifiers.rolls.attack", "system.modifiers.rolls.rangedAttack",
         "system.modifiers.rolls.parry", "system.modifiers.rolls.magic", "system.modifiers.rolls.initiative",
         "system.resources.body.temporaryMax", "system.resources.body.max", ...["melee","ranged","throwing","natural"].map(usage=>`system.modifiers.damageByUsage.${usage}`),
-        "system.modifiers.movement", "system.modifiers.protection", "system.modifiers.recovery", "system.modifiers.damage", "system.modifiers.fearFactor",
+        "system.modifiers.movement", "system.modifiers.overloadMovement", "system.modifiers.protection", "system.modifiers.recovery", "system.modifiers.damage", "system.modifiers.fearFactor",
         "system.modifiers.bodyMax", "system.modifiers.combatMax",
         "system.modifiers.vitnerMax", "system.modifiers.divinityMax",
         "system.modifiers.bodyValue", "system.modifiers.combatValue",

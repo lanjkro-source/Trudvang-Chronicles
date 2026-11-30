@@ -51,6 +51,7 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 |---|---|---|
 | `TYPES.Actor.character` | Character | Personnage |
 | `TYPES.Actor.npc` | Non-Player Character | PNJ |
+| `TYPES.Actor.group` | Group | Groupe |
 
 ## `TYPES.Item`
 
@@ -67,6 +68,21 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TYPES.Item.ability` | Discipline / Specialty | Discipline / Specialité |
 | `TYPES.Item.creatureAbility` | Creature feat | Capacité |
 | `TYPES.Item.effect` | Effect | Effet |
+
+## `TRUDVANG.Group`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Group.Name` | Group | Groupe |
+| `TRUDVANG.Group.Item` | Item | Objet |
+| `TRUDVANG.Group.UnitWeight` | Unit weight (kg) | Poids unit. (kg) |
+| `TRUDVANG.Group.UnitValue` | Unit value (sc) | Valeur unit. (pa) |
+| `TRUDVANG.Group.SelectItem` | Select {name} | Sélectionner {name} |
+| `TRUDVANG.Group.SelectionTotals` | Selection · {weight} kg · {value} sc | Sélection · {weight} kg · {value} pa |
+| `TRUDVANG.Group.DeleteItem` | Remove {name} from the group inventory? | Retirer {name} de l’inventaire du groupe ? |
+| `TRUDVANG.Group.CarryingHint` | Carrying limit: 35 kg + (2 kg × effective Strength). | Limite de poids porté : 35 kg + (2 kg × Force effective). |
+| `TRUDVANG.Group.CarryingExcess` | Over by {weight} kg. Penalty: −{penalty}. | Dépassement de {weight} kg. Malus : −{penalty}. |
+| `TRUDVANG.Group.MovementLimit` | You have reached your overloaded movement limit for this round. | Tu as atteint ta limite de mouvement en surcharge pour ce tour. |
 
 ## `TRUDVANG.Trade`
 
@@ -198,6 +214,7 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 
 | Clé | English | Français |
 |---|---|---|
+| `TRUDVANG.Sheets.Group` | Group Sheet | Fiche de groupe |
 | `TRUDVANG.Sheets.Character` | Trudvang Character Sheet | Feuille de personnage |
 | `TRUDVANG.Sheets.Npc` | Trudvang Compact NPC Sheet | Feuille de PNJ |
 | `TRUDVANG.Sheets.Item` | Trudvang Item Sheet | Feuille d'objet |
@@ -3419,6 +3436,13 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Content.Item.FirdtursirGold.Name` | Firdtursir belly gold | Or abdominal de firdtursir |
 | `TRUDVANG.Content.Item.FirdtursirGold.Description` | The firdtursirs, unlike other giants, have actual gold in their bellies. In most cases, the amount is not large, but the gold is of a special kind that cannot be found elsewhere. It becomes significantly harder and lighter than normal gold once it has been worked with and refined. Weapons forged from this gold are light and very sharp, with a hardness that makes them resistant to damage (+1 PV/10 BV). | Contrairement aux autres géants, les firdtursirs ont véritablement de l’or dans le ventre. Dans la plupart des cas, il n’y en a pas beaucoup, mais l’or est d’un type spécial que l’on ne trouve nulle part ailleurs. Une fois raffiné et travaillé, il devient beaucoup plus dur et plus léger que l’or normal. Les armes forgées dans cet or sont légères et très affûtées. De plus, elles bénéficient d’une solidité qui leur permet de résister aux dégâts (+1 VP/10 PS). |
 
+## `TRUDVANG.Content.Item.Overloaded`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.Overloaded.Name` | Overloaded | Surchargé |
+| `TRUDVANG.Content.Item.Overloaded.Description` | <p>For every 2 kg or part thereof above the carrying limit, the character suffers −1 to all actions and to initiative, and loses 1 m of movement. The overload cannot reduce an available movement rate below 1 m.</p> | <p>Chaque tranche de 2 kg entamée au-delà de la limite de poids porté impose −1 à toutes les actions et à l’initiative, et retire 1 m de mouvement. La surcharge ne peut réduire un mouvement disponible en dessous de 1 m.</p> |
+
 ## `TRUDVANG.Content.Item.Fatigued`
 
 | Clé | English | Français |
@@ -3748,6 +3772,12 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Content.Table.FatalFailure.E57` | The gods permanently revoke 1d3 random accessible abilities; they will always fail. | Les dieux lui retirent définitivement 1d3 pouvoirs accessibles choisis au hasard ; ceux-ci échoueront toujours. |
 | `TRUDVANG.Content.Table.FatalFailure.E59` | The god permanently refuses to grant the dimwalker any divine abilities. | Le dieu refuse définitivement d'accorder le moindre pouvoir divin à l'arpenteur des brumes. |
 | `TRUDVANG.Content.Table.FatalFailure.E60` | The gods immediately destroy the blasphemer and revoke their very existence. | Les dieux considèrent l'arpenteur des brumes comme une insulte à leur majesté et retirent immédiatement cette souillure du visage de Trudvang, en faisant disparaître le blasphémateur et en effaçant toute trace de son existence. |
+
+## `TRUDVANG.Content.Actor.Group`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Actor.Group.Name` | Group | Groupe |
 
 ## `TRUDVANG.Content.Actor.Galtir`
 

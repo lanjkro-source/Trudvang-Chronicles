@@ -3,6 +3,8 @@ import {existsSync, readFileSync} from "node:fs";
 import test from "node:test";
 import {ACTOR_STATE_STATUSES, actorStateStatuses} from "../modules/rules/actor-status-resolver.mjs";
 import {registerActorStatusHooks, syncActorStateStatuses, syncWorldActorStatuses} from "../modules/actor-statuses.mjs";
+import {isAutomaticOverload, OVERLOAD_ID, OVERLOAD_MOVEMENT_KEY} from "../modules/rules/carrying-load.mjs";
+import {cumulativeChangeValue} from "../modules/rules/effect-stacking.mjs";
 import {resolveBodyHealth} from "../modules/rules/body-health.mjs";
 
 const gm = {id: "gm", active: true};
@@ -401,4 +403,46 @@ test("the elected synchronizer persists shared temporary health and maximum chan
  const before=writes;await syncActorStateStatuses(actor);assert.equal(writes,before);
  await actor.update(temporaryHealthUpdate(actor,3));grants.length=0;prepare();await syncActorStateStatuses(actor);
  assert.equal(actor.system.resources.body.temporary,0);
+});
+
+
+test("overload is created once, revises its degree after strength or inventory changes and clears at the limit", async t => {
+  const previousHooks = globalThis.Hooks;
+  t.after(() => { globalThis.Hooks = previousHooks; });
+  const hooks = new Map();
+  globalThis.Hooks = {on: (name, handler) => hooks.set(name, handler), once: () => {}};
+  registerActorStatusHooks();
+
+  const actor = makeActor();
+  actor.system.traits = {strength: 1};
+  const gear = {id: "load", type: "gear", actor, system: {quantity: 1, weight: 37.01}};
+  actor.items = [gear];
+  await Promise.all([hooks.get("createItem")(gear, {}), syncActorStateStatuses(actor)]);
+  const active = actor.effects.filter(isAutomaticOverload);
+  assert.equal(active.length, 1);
+  const overload = active[0];
+  assert.equal(overload.system.stackId, OVERLOAD_ID);
+  assert.equal(overload.system.degree, 1);
+  assert.equal(overload.system.changes.length, 3);
+  assert.equal(actor.calls.filter(call => call.kind === "create").length, 1);
+
+  gear.system.weight = 41;
+  await hooks.get("updateItem")(gear, {}, {});
+  assert.equal(actor.effects.find(isAutomaticOverload).id, overload.id);
+  assert.equal(overload.system.degree, 2);
+  const movement = overload.system.changes.find(change => change.key === OVERLOAD_MOVEMENT_KEY);
+  assert.equal(cumulativeChangeValue(overload, movement, actor), "-2");
+  assert.equal(cumulativeChangeValue(overload, overload.system.changes[0], actor), "-2");
+  assert.equal(await syncActorStateStatuses(actor), false, "unchanged surcharge is stable");
+
+  actor.system.traits.strength = 3;
+  await hooks.get("updateActor")(actor, {}, {});
+  assert.equal(actor.effects.some(isAutomaticOverload), false);
+
+  gear.system.weight = 48;
+  await hooks.get("updateItem")(gear, {}, {});
+  assert.equal(actor.effects.find(isAutomaticOverload).system.degree, 4);
+  actor.items = [];
+  await hooks.get("deleteItem")(gear, {});
+  assert.equal(actor.effects.some(isAutomaticOverload), false);
 });

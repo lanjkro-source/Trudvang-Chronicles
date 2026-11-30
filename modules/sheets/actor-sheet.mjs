@@ -15,6 +15,7 @@ import { TABLET_BY_ID, sortTabletPowers, tabletName, tabletSummary } from "../ta
 import { EFFECT_ITEM_TYPES, effectTooltipSummary } from "../effects.mjs";
 import { prepareActorStatInspection, prepareEquipmentInspection, showInspectionDialog } from "../equipment-inspection.mjs";
 import { resolveArmorProfile, resolveCombatActionModifier, resolveDamage, resolveEquipment } from "../rules/equipment-resolver.mjs";
+import {carryingLoad, isAutomaticOverload} from "../rules/carrying-load.mjs";
 import {bindInventoryDrag} from '../inventory-drag.mjs';
 import {isConsumable} from "../consumables.mjs";
 import {isInventoryTransferItem,requestInventoryTransfer} from '../inventory-transfer.mjs';
@@ -192,7 +193,7 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     else if (fatalVitner?.withheld) addHint("vitnerMax", game.i18n.format("TRUDVANG.FatalMagic.Loss", {points: fatalVitner.withheld}));
     addHint("divinityMax", skillHint("faith"));
     addHint("fearFactor", traitHint("psyche", -1));
-    if (this.actor.type === "character") addHint("movement", traitHint("dexterity"));
+    if (this.actor.type === "character") addHint("movement", traitHint("dexterity"), context.effectHints.overloadMovement);
     context.resourceEffectHints = Object.fromEntries(["body", "combat", "vitner", "divinity", "raud", "fear"].map(key =>
       [key, [context.effectHints[`${key}Value`], context.effectHints[`${key}Max`]].filter(Boolean).join(" · ")]));
 
@@ -340,8 +341,8 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       transferred: effect.parent?.documentName === "Item",
       canEdit: effect.canUserModify(game.user, "update"),
       // A permanent mark cannot be disabled, so it offers no toggle either.
-      canToggle: !isPermanentMark(effect),
-      canDelete: effect.canUserModify(game.user, "delete") && !isCarriedTransferredEffect(effect) && !isPermanentMark(effect)
+      canToggle: !isPermanentMark(effect) && !isAutomaticOverload(effect),
+      canDelete: effect.canUserModify(game.user, "delete") && !isCarriedTransferredEffect(effect) && !isPermanentMark(effect) && !isAutomaticOverload(effect)
     }));
     context.itemsByGroup = {};
     for (const [group, types] of Object.entries(TRUDVANG.actorItemGroups)) {
@@ -393,7 +394,15 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       history: await TextEditorImpl.enrichHTML(this.actor.system.history || "", {async: true, secrets: this.actor.isOwner}),
       description: await TextEditorImpl.enrichHTML(this.actor.system.description || "", {async: true, secrets: this.actor.isOwner})
     };
-    context.totalWeight = Math.round(this.actor.items.filter(item => ["weapon", "armor", "shield", "gear", "potion"].includes(item.type)).reduce((sum, item) => sum + Number(item.system.weight || 0) * Number(item.system.quantity || 1), 0) * 10) / 10;
+    if (this.actor.type === "character") {
+      const load = carryingLoad(this.actor);
+      const format = new Intl.NumberFormat(game.i18n.lang, {maximumFractionDigits: 3});
+      context.totalWeight = format.format(load.weight);
+      context.carryingLimit = format.format(load.limit);
+      context.overloaded = load.degree > 0;
+      context.carryingHint = game.i18n.localize("TRUDVANG.Group.CarryingHint");
+      if (context.overloaded) context.carryingHint += " " + game.i18n.format("TRUDVANG.Group.CarryingExcess", {weight: format.format(load.excess), penalty: load.degree});
+    }
     context.creationRemaining = this.actor.creationBudget - Number(this.actor.system.buildCost || 0);
     context.creationOverBudget = context.creationRemaining < 0;
     context.creationCosts = this.actor.calculateCreationCosts();
@@ -729,8 +738,8 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       case "collapse-tree": return this._setTreeExpanded(root, false);
       case "effect-add": return this.actor.createBlankEffect();
       case "effect-edit": return effect?.sheet.render({force: true});
-      case "effect-toggle": return effect && !isPermanentMark(effect) ? effect.update({disabled: !effect.disabled}) : null;
-      case "effect-delete": return effect && !isCarriedTransferredEffect(effect) && !isPermanentMark(effect) ? effect.delete() : null;
+      case "effect-toggle": return effect && !isPermanentMark(effect) && !isAutomaticOverload(effect) ? effect.update({disabled: !effect.disabled}) : null;
+      case "effect-delete": return effect && !isCarriedTransferredEffect(effect) && !isPermanentMark(effect) && !isAutomaticOverload(effect) ? effect.delete() : null;
       default: return null;
     }
   }

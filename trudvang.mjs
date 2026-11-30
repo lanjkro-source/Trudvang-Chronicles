@@ -6,6 +6,7 @@ import { TrudvangActor } from "./modules/documents/actor.mjs";
 import { TrudvangItem } from "./modules/documents/item.mjs";
 import { TrudvangCombat } from "./modules/documents/combat.mjs";
 import { TrudvangRollTable, registerExtractStageDirectoryIcon } from "./modules/documents/roll-table.mjs";
+import {TrudvangGroupSheet} from "./modules/sheets/group-sheet.mjs";
 import { TrudvangCharacterSheet, TrudvangNpcSheet, registerActorEffectDurationHooks } from "./modules/sheets/actor-sheet.mjs";
 import { TrudvangItemSheet,registerMagicSheetAvailabilityHooks } from "./modules/sheets/item-sheet.mjs";
 import { TrudvangEffectSheet } from "./modules/sheets/effect-sheet.mjs";
@@ -87,7 +88,8 @@ Hooks.once("init", () => {
     npc: {
       bar: ["resources.body", "resources.combat"],
       value: ["resources.fear.value"]
-    }
+    },
+    group: {bar: [], value: []}
   };
   CONFIG.Actor.documentClass = TrudvangActor;
   CONFIG.Item.documentClass = TrudvangItem;
@@ -111,6 +113,9 @@ Hooks.once("init", () => {
       types: ["npc"],
       makeDefault: true,
       label: "TRUDVANG.Sheets.Npc"
+    });
+    DocumentSheetConfig.registerSheet(foundry.documents.Actor, "trudvang-chronicles", TrudvangGroupSheet, {
+      types: ["group"], makeDefault: true, label: "TRUDVANG.Sheets.Group"
     });
   } else {
     // Fallback for V14 compatibility

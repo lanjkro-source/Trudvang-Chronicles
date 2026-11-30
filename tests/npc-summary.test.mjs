@@ -370,7 +370,7 @@ test("NPC health bounds do not shrink when the played maximum changes", () => {
 
 test("all starter NPCs retain both book bounds independently of their initial BP", () => {
   const content = JSON.parse(readFileSync(new URL("../data/starter-content.json", import.meta.url), "utf8"));
-  for (const entry of content.actors) {
+  for (const entry of content.actors.filter(actor => actor.type === "npc")) {
     const reference = CREATURE_NPC_DATA[entry.nameKey.replace(/\.Name$/, "")];
     assert.equal(entry.system.details.bodyMin, reference.bodyMin);
     assert.equal(entry.system.details.bodyMax, reference.bodyMax);
@@ -943,6 +943,27 @@ test("PC movement announces terrestrial distance, and cancellations, invalid cos
   assert.equal(runtime.messages.length, 1);
   assert.match(runtime.messages[0].content, /Terrestre, 2 m/);
   assert.match(runtime.messages[0].content, /4 PC dépensés/);
+});
+
+test("overload caps paid movement to one metre across a round and leaves remaining PC on refusal", async t => {
+  const runtime = mockActionRuntime(t);
+  const pc = spendableNpc([]);
+  pc.type = "character";
+  pc.system.modifiers.overloadMovement = -30;
+  pc.prepareDerivedData();
+  assert.equal(pc.system.movement.current, 1);
+  game.combat = {id:"combat", round:1, started:true, combatants:[{actor:pc}]};
+
+  runtime.response = {allocation:{free:2}};
+  assert.equal((await pc.rollCombatMovement()).paidMeters, 1);
+  const afterFirstMove = structuredClone(pc.system.combatPools.free);
+  await pc.rollCombatMovement();
+  assert.deepEqual(pc.system.combatPools.free, afterFirstMove);
+  assert.equal(runtime.messages.length, 1);
+  assert.ok(runtime.warnings[0].includes("limite de mouvement"));
+
+  game.combat.round++;
+  assert.equal((await pc.rollCombatMovement()).paidMeters, 1);
 });
 
 test("NPC actions show sticky reserve data, material weapons, natural profiles, then Other without inventory clutter", async t => {

@@ -41,6 +41,7 @@ import {actorStateRollModifiers, rollModifierTotal} from "../rules/roll-state-re
 import {creatureConditionalBonuses,matchingCreatureBonus} from "../rules/creature-conditional-bonus.mjs";
 import {mountedCombatValues, mountedCombatCost, isMounted} from "../rules/mounted-combat.mjs";
 import {applyMounted, currentRoundExpiry} from "../combat-effects.mjs";
+import {carryingMovementBudget, overloadedMovement} from "../rules/carrying-load.mjs";
 import {effectContributions, effectContributionText, rollEffectKeys} from "../rules/effect-contributions.mjs";
 import {useCreatureAbility} from "../rule-use.mjs";
 import {attackSizeTargets, allocatedCombatVC} from "../rules/attack-size.mjs";
@@ -90,6 +91,7 @@ export class TrudvangActor extends BaseActor {
   async _preCreate(data, options, user) {
     const allowed = await super._preCreate(data, options, user);
     if (allowed === false) return false;
+    if (this.type === "group") this.updateSource({"prototypeToken.actorLink": true});
     if (this.type !== "npc") return;
     const dimensions = creatureTokenDimensions(this.system.details?.size);
     this.updateSource({"prototypeToken.actorLink": data.prototypeToken?.actorLink ?? false,
@@ -197,10 +199,12 @@ export class TrudvangActor extends BaseActor {
       system.resources.body.max = Math.max(1, race.body + Number(this._source.system.traits.constitution || 0) + Number(this._source.system.traits.strength || 0) + Number(system.modifiers.bodyMax || 0));
     }
     const movement = movementDetails(system.movement.current, this._source?.system?.details?.move, this.transformationProfile.movements, Number(system.modifiers.movement||0));
+    const overload = Number(system.modifiers.overloadMovement || 0);
+    if (overload < 0) for (const row of Object.values(movement)) row.max = overloadedMovement(row.max, overload);
     this.quagmireMovement = quagmireMovement(movement.land,this.effects);
     if (this.quagmireMovement) movement.land = this.quagmireMovement.land;
     this.transformationMovement = Object.fromEntries(Object.entries(movement).map(([mode,row])=>[mode,row.max]));
-    const movementModified=this.quagmireMovement||this.transformationProfile.movements.length||Number(system.modifiers.movement||0);
+    const movementModified=this.quagmireMovement||this.transformationProfile.movements.length||Number(system.modifiers.movement||0)||overload;
     this.transformationMovementRows = movementModified || this.type === "character" ? Object.entries(movement).map(([mode,row]) => ({
       id: mode, mode, label: game.i18n.localize(`TRUDVANG.Transformation.Modes.${mode}`), metersPerTwo: row.metersPerTwo, distance: `${row.metersPerTwo} m`, max: `${row.max} m`
     })) : [];
@@ -1905,12 +1909,20 @@ export class TrudvangActor extends BaseActor {
     const selectedMode = movementModes.find(mode => mode.id === options.movementMode) ?? movementModes[0];
     const land = !selectedMode || selectedMode.mode === "land";
     const bog = land ? quagmireTravelBudget(this,game.combat) : null;
-    const budget=bog??waterMovementBudget(this,selectedMode?.mode);
-    if(budget&&!budget.remaining)return ui.notifications.warn(game.i18n.localize(bog?"TRUDVANG.SpellZone.QuagmireTrapped":"TRUDVANG.WaterMovement.Unavailable"));
+    const terrainBudget=bog??waterMovementBudget(this,selectedMode?.mode);
+    if(terrainBudget&&!terrainBudget.remaining)return ui.notifications.warn(game.i18n.localize(bog?"TRUDVANG.SpellZone.QuagmireTrapped":"TRUDVANG.WaterMovement.Unavailable"));
+    const carryingBudget = carryingMovementBudget(this, selectedMode?.mode ?? "land", game.combat);
+    if (carryingBudget?.remaining === 0) return ui.notifications.warn(game.i18n.localize("TRUDVANG.Group.MovementLimit"));
     const rate=bog ? this.quagmireMovement.land.metersPerTwo : selectedMode?.metersPerTwo ?? 1;
-    const paidMeters = roundEffectValue(Math.min(budget?.remaining??Infinity,spending.total / 2 * rate));
-    if (this.isOwner) await this.spendCombatPoints(spending.allocation, {freeScope: poolResolution.freeScope});
-    if(budget&&this.isOwner)await this.update({[`flags.trudvang-chronicles.${bog?"quagmireTravel":"waterMovementTravel"}`]:{combatId:budget.combatId,round:budget.round,meters:roundEffectValue(budget.spent+paidMeters)}});
+    const paidMeters = roundEffectValue(Math.min(terrainBudget?.remaining ?? Infinity, carryingBudget?.remaining ?? Infinity, spending.total / 2 * rate));
+    const travel = {};
+    if (terrainBudget) travel[bog ? "quagmireTravel" : "waterMovementTravel"] = terrainBudget;
+    if (carryingBudget) travel.carryingTravel = carryingBudget;
+    const movementUpdates = Object.fromEntries(Object.entries(travel).map(([flag, budget]) => [
+      "flags.trudvang-chronicles." + flag,
+      {combatId: budget.combatId, round: budget.round, meters: roundEffectValue(budget.spent + paidMeters)}
+    ]));
+    if (this.isOwner) await this.spendCombatPoints(spending.allocation, {freeScope: poolResolution.freeScope, movementUpdates});
     await postActorEvent({actor: this, kind: "movement", amount: spending.total, meters: paidMeters,
       mode: selectedMode?.label ?? game.i18n.localize("TRUDVANG.Npc.MovementModes.land")});
     ui.notifications.info(game.i18n.format("TRUDVANG.Notification.CombatMovement", {points: spending.total, meters: paidMeters}));
@@ -2005,9 +2017,9 @@ export class TrudvangActor extends BaseActor {
     } finally { this._pendingPreparedActions.delete(key); }
   }
 
-  async spendCombatPoints(allocation = {}, {freeScope = "both"} = {}) {
+  async spendCombatPoints(allocation = {}, {freeScope = "both", movementUpdates = {}} = {}) {
     if (!this.isInActiveCombat) return this;
-    const updates = combatPointSpendingUpdates(this.system.combatPools, allocation, {freeScope});
+    const updates = {...combatPointSpendingUpdates(this.system.combatPools, allocation, {freeScope}), ...movementUpdates};
     const naturalUpdates = resolveCombatPools({actor: this}).pools.filter(pool => pool.id.startsWith("natural:") && Number(allocation[pool.id]) > 0)
       .flatMap(pool => this.items.filter(item => (weaponType(item) === "natural"||isExtraWeaponAction(item))
         && `natural:${item.system.naturalCombatPool || item.id}` === pool.id)

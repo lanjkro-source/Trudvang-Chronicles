@@ -33,7 +33,8 @@
     },
     "Actor": {
       "character": "Character",
-      "npc": "Non-Player Character"
+      "npc": "Non-Player Character",
+      "group": "Group"
     },
     "Item": {
       "weapon": "Weapon",
@@ -50,6 +51,18 @@
     }
   },
   "TRUDVANG": {
+    "Group": {
+      "Name": "Group",
+      "Item": "Item",
+      "UnitWeight": "Unit weight (kg)",
+      "UnitValue": "Unit value (sc)",
+      "SelectItem": "Select {name}",
+      "SelectionTotals": "Selection · {weight} kg · {value} sc",
+      "DeleteItem": "Remove {name} from the group inventory?",
+      "CarryingHint": "Carrying limit: 35 kg + (2 kg × effective Strength).",
+      "CarryingExcess": "Over by {weight} kg. Penalty: −{penalty}.",
+      "MovementLimit": "You have reached your overloaded movement limit for this round."
+    },
     "Trade": {
       "Title": "Trade",
       "Actor": "Character",
@@ -171,6 +184,7 @@
       "Trained": "{animal}: training completed ({completed}/{required} successes)."
     },
     "Sheets": {
+      "Group": "Group Sheet",
       "Character": "Trudvang Character Sheet",
       "Npc": "Trudvang Compact NPC Sheet",
       "Item": "Trudvang Item Sheet",
@@ -2580,6 +2594,11 @@
           "Name": "Firdtursir belly gold",
           "Description": "The firdtursirs, unlike other giants, have actual gold in their bellies. In most cases, the amount is not large, but the gold is of a special kind that cannot be found elsewhere. It becomes significantly harder and lighter than normal gold once it has been worked with and refined. Weapons forged from this gold are light and very sharp, with a hardness that makes them resistant to damage (+1 PV/10 BV)."
         },
+        "Overloaded": {
+          "Name": "Overloaded",
+          "Summary": "−1 to all actions and −1 m of movement per degree.",
+          "Description": "<p>For every 2 kg or part thereof above the carrying limit, the character suffers −1 to all actions and to initiative, and loses 1 m of movement. The overload cannot reduce an available movement rate below 1 m.</p>"
+        },
         "Fatigued": {
           "Name": "Fatigued",
           "Summary": "−1 to all actions per degree.",
@@ -2826,6 +2845,9 @@
         }
       },
       "Actor": {
+        "Group": {
+          "Name": "Group"
+        },
         "Galtir": {
           "Name": "Galtir",
           "Description": "A brutish tusked humanoid. This standard specimen has 23 Body Points, Dexterity -1, Intelligence -4, and Strength +2."

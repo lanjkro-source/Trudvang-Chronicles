@@ -238,7 +238,8 @@ export function prepareActorStatInspection(actor, key, config = {}) {
       const impact = prepareEquipmentInspection(item, actor)?.impacts.find(entry => entry.key === "movement");
       if (impact && number(impact.value)) permanent.push(row(item.name, impact.value, {source: impact.modeLabel}));
     }
-    permanent.push(...applicableEffectRows(actor, "system.modifiers.movement", actor.system.modifiers?.movement));
+    permanent.push(...applicableEffectRows(actor, "system.modifiers.movement", actor.system.modifiers?.movement),
+      ...applicableEffectRows(actor, "system.modifiers.overloadMovement", actor.system.modifiers?.overloadMovement));
     total = number(actor.system.movement?.current);
     if (actor.type === "npc" && actor.system.details?.move?.length) {
       permanent.shift();

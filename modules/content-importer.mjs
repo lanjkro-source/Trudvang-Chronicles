@@ -7,6 +7,7 @@ import { TABLET_PACKS, buildTabletPackDocuments } from "./tablet-pack-data.mjs";
 import { JOURNAL_FOLDERS, journalDocuments } from "./journal-catalog.mjs";
 import { PALETTES } from "./palette.mjs";
 import {initializeNpcCombatKnowledge, initializeNpcInventory, isNpcEquipment, resolveNpcSkillTreeSync} from "./npc-inventory.mjs";
+import {OVERLOAD_ID} from "./rules/carrying-load.mjs";
 import {isGradedState} from "./rules/effect-stacking.mjs";
 
 // TEMPORARY WORLD MIGRATION — version 51 replays the starter import in worlds whose
@@ -47,7 +48,7 @@ import {isGradedState} from "./rules/effect-stacking.mjs";
 // TEMPORARY WORLD MIGRATION — version 72 groups existing name tables under
 // Character Creation / Names; the normal starter import recreates their folder assignment.
 // TEMPORARY WORLD MIGRATION — version 73 imports the torch and lantern in existing worlds.
-const CONTENT_VERSION = 76;
+const CONTENT_VERSION = 77;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -311,10 +312,10 @@ function presentationUpdate(payload, key) {
   return update;
 }
 
-async function upsertBaseItems(source, folders, translationsByKey) {
+async function upsertBaseItems(source, folders, translationsByKey, {prune = true} = {}) {
   const skippedTypes = ["tablet", "spell", "divineFeat"];
   const byKey = new Map(game.items.filter(item => flagOf(item)).map(item => [flagOf(item), item]));
-  const obsolete = [...byKey.values()].filter(item => REMOVED_STARTER_ITEM_KEYS.has(flagOf(item)));
+  const obsolete = prune ? [...byKey.values()].filter(item => REMOVED_STARTER_ITEM_KEYS.has(flagOf(item))) : [];
   if (obsolete.length) await Item.deleteDocuments(obsolete.map(item => item.id));
   let updated = 0;
   let created = 0;
@@ -660,7 +661,6 @@ async function syncNpcCreatureData(actor, key, {legacyDescriptions = new Set()} 
   if (missing.length) await actor.createEmbeddedDocuments("ActiveEffect", missing);
 }
 
-// TEMPORARY WORLD MIGRATION — no actors remain in the current starter content.
 async function upsertActors(source, folders, translationsByKey) {
   let updated = 0;
   for (const entry of source.actors) {
@@ -670,6 +670,21 @@ async function upsertActors(source, folders, translationsByKey) {
     applyBakedCreatureStats(payload, key);
     const translations = translationsByKey.get(entry.nameKey);
     // Raw children carry the stable nameKeys; localizeTree strips them, so pair both lists by index.
+    if (entry.type === "group") {
+      const group = game.actors.find(actor => actor.type === "group" && flagOf(actor, "starterId") === key)
+        ?? game.actors.find(actor => actor.type === "group" && !flagOf(actor, "starterId") && translations?.has(actor.name));
+      const ownership = folderOwnership(source.folders[entry.folder]);
+      if (group) {
+        const update = {folder: payload.folder, ownership, ["flags." + SYSTEM_ID + ".starterId"]: key};
+        if (!renamedOrCustom(group, translations)) update.name = payload.name;
+        await group.update(update);
+        updated++;
+      } else {
+        await Actor.createDocuments([{...payload, ownership, flags: {[SYSTEM_ID]: {starterId: key}}}]);
+      }
+      continue;
+    }
+    // TEMPORARY WORLD MIGRATION — the former NPC starter path is retained for legacy actors.
     const rawChildren = entry.items ?? [];
     let actor = game.actors.find(candidate => flagOf(candidate, "starterId") === key)
       ?? game.actors.find(candidate => !flagOf(candidate, "starterId") && translations?.has(candidate.name));
@@ -1301,20 +1316,18 @@ export async function migrateEffectReapplicationDefaults() {
 }
 
 export async function importStarterContent({force = false} = {}) {
+  const activeGM = game.users?.activeGM;
+  if (!force && activeGM && activeGM.id !== game.user?.id) return false;
   try {
     const installed = Number(game.settings.get(SYSTEM_ID, "starterContentVersion") || 0);
     const importedLocale = String(game.settings.get(SYSTEM_ID, "starterContentLocale") || "");
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
-    // TEMPORARY WORLD MIGRATION — versions 74–75 need only the creation journal update.
-    if (!force && (installed === 74 || installed === 75) && CONTENT_VERSION === 76 && importedLocale === currentLocale) {
-      await refreshCreationJournalPages(installed === 74 ? ["archetypes", "religions"] : ["archetypes"]);
-      await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
-      return true;
-    }
+    // TEMPORARY WORLD MIGRATION — versions 74–76 need only the updated journals (74–75), group and overload template.
+    const partialUpdate = !force && [74, 75, 76].includes(installed) && CONTENT_VERSION === 77 && importedLocale === currentLocale;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
-    ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
+    if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
     const response = await fetch(`systems/${SYSTEM_ID}/data/starter-content.json`);
     if (!response.ok) throw new Error(`Starter content request failed: ${response.status}`);
     const source = await response.json();
@@ -1330,7 +1343,18 @@ export async function importStarterContent({force = false} = {}) {
     const translationsByKey = await loadTranslations([...folderKeys, ...docKeys]);
 
     const folders = {};
-    for (const [slug, config] of Object.entries(source.folders)) folders[slug] = await upsertFolder(slug, config, translationsByKey.get(config.nameKey), config.parent ? folders[config.parent] : undefined);
+    // TEMPORARY WORLD MIGRATION — keep the active scene and other installed content for this narrow update.
+    const folderEntries = Object.entries(source.folders).filter(([slug]) => !partialUpdate || ["characters", "gmItems", "gmNature"].includes(slug));
+    for (const [slug, config] of folderEntries) folders[slug] = await upsertFolder(slug, config, translationsByKey.get(config.nameKey), config.parent ? folders[config.parent] : undefined);
+    if (partialUpdate) {
+      if (installed < 76) await refreshCreationJournalPages(installed === 74 ? ["archetypes", "religions"] : ["archetypes"]);
+      const newContent = {...source, items: source.items.filter(item => item.system?.catalogId === OVERLOAD_ID),
+        actors: source.actors.filter(actor => actor.type === "group")};
+      await upsertBaseItems(newContent, folders, translationsByKey, {prune: false});
+      await upsertActors(newContent, folders, translationsByKey);
+      await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
+      return true;
+    }
 
     const {created, updated} = await upsertBaseItems(source, folders, translationsByKey);
     await syncActorExtracts(source, translationsByKey);

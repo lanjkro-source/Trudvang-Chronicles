@@ -164,6 +164,10 @@ function rollModifiersSchema() {
   });
 }
 
+function moneySchema() {
+  return schema({copper: integer(0), silver: integer(0), gold: integer(0)});
+}
+
 function actorCommonSchema() {
   return {
     portraits: new fields.ArrayField(string(), {required: true, initial: []}),
@@ -175,6 +179,7 @@ function actorCommonSchema() {
     modifiers: schema({
       rolls: rollModifiersSchema(),
       movement: integer(0, {persisted: false}),
+      overloadMovement: integer(0, {persisted: false}),
       fogRangeDivisor: integer(1, {persisted: false}),
       protection: integer(0, {persisted: false}),
       recovery: integer(0, {persisted: false}),
@@ -228,7 +233,7 @@ function actorCommonSchema() {
     survivalRounds: integer(-1),
     // Persists the 51+ fear state until fear has fallen back to 40 or less.
     fearInsane: boolean(false),
-    money: schema({copper: integer(0), silver: integer(0), gold: integer(0)}),
+    money: moneySchema(),
     notes: html(),
     damage: schema({taken: number(0), penalty: integer(0), level: string("light")}),
     fearPenalty: integer(0),
@@ -636,7 +641,13 @@ export class AbilityData extends BaseItemData {
   }
 }
 
-export const ACTOR_DATA_MODELS = {character: CharacterData, npc: NpcData};
+export class GroupData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {money: moneySchema(), notes: html()};
+  }
+}
+
+export const ACTOR_DATA_MODELS = {character: CharacterData, npc: NpcData, group: GroupData};
 export class CreatureAbilityData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {catalogId: string(), description: html(), summary: string(), damageQualification: schema({nature:string("magical"),delivery:string("other"),type:string("other"),protection:string("normal"),material:string()}), damageQualificationNote: string(),
