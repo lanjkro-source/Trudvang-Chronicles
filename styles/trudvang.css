@@ -1410,17 +1410,30 @@ button.trudvang-transformation-link:hover { filter: brightness(1.2); }
 }
 .player > a.trudvang-player-trade i { font-size: .85em; margin: 0; }
 
+
+.trudvang:is(.trade-window, .trade-amount-dialog) {
+  --trade-panel: color-mix(in srgb, var(--trudvang-header-alt) 35%, var(--trudvang-header));
+  --trade-divider: color-mix(in srgb, var(--trudvang-on-header-muted) 45%, var(--trudvang-header));
+  --trade-selected: color-mix(in srgb, var(--trudvang-gold) 16%, var(--trudvang-header-alt));
+}
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-header,
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-content {
+  background: var(--trudvang-header);
+  color: var(--trudvang-on-header);
+  color-scheme: dark;
+}
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-header :is(.window-title, .header-control) {
+  color: var(--trudvang-on-header);
+}
 .trade-window .window-content { overflow: auto; }
 .trade-window .trade-content {
-  background: var(--trudvang-paper-light);
-  color: var(--trudvang-ink);
   display: grid;
   gap: .625rem;
   padding: .75rem;
 }
-.trade-window .trade-content h2 { margin: 0; color: inherit; }
+.trudvang.trade-window .trade-content h2 { margin: 0; color: var(--trudvang-on-header); }
 .trade-window .trade-offers {
-  border-top: 1px solid var(--trudvang-line);
+  border-top: 1px solid var(--trade-divider);
   padding-top: .625rem;
   display: grid;
   gap: .375rem;
@@ -1430,20 +1443,21 @@ button.trudvang-transformation-link:hover { filter: brightness(1.2); }
 .trade-window .trade-offer {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--trudvang-line);
+  background: var(--trade-panel);
+  border: 1px solid var(--trade-divider);
   border-radius: 4px;
   padding: .375rem;
   min-width: 0;
 }
-.trade-window .trade-offer h3 {
-  color: inherit;
+.trudvang.trade-window .trade-offer h3 {
+  color: var(--trudvang-on-header);
   margin: 0 0 .375rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.trade-window .trade-approval { color: var(--trudvang-positive); }
-.trade-window .trade-empty { margin: .2rem 0; font-size: .9em; }
+.trade-window .trade-approval { color: color-mix(in srgb, var(--trudvang-on-header) 68%, var(--trudvang-positive)); }
+.trudvang.trade-window .trade-empty { color: var(--trudvang-on-header-muted); margin: .2rem 0; font-size: .9em; }
 .trade-window .trade-offer-items {
   display: flex;
   flex-direction: column;
@@ -1467,10 +1481,7 @@ button.trudvang-transformation-link:hover { filter: brightness(1.2); }
 }
 .trade-window .trade-item-row img { width: 20px; height: 20px; object-fit: contain; }
 .trade-window .trade-item-row span { overflow-wrap: anywhere; }
-.trade-window .trade-item-row[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--trudvang-accent) 19%, var(--trudvang-paper-light));
-  border-color: var(--trudvang-accent);
-}
+.trudvang.trade-window .trade-item-row :is(span, strong) { color: inherit; }
 .trade-window .trade-move {
   align-content: center;
   display: grid;
@@ -1490,30 +1501,54 @@ button.trudvang-transformation-link:hover { filter: brightness(1.2); }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .15rem;
-  border-bottom: 1px solid var(--trudvang-line);
+  border-bottom: 1px solid var(--trade-divider);
   text-align: center;
   margin: 0 0 .375rem;
   padding-bottom: .3rem;
   min-width: 0;
 }
 .trade-window .trade-purse-actions > .trade-purse { flex: 1; }
-.trade-window .trade-purse dt { font-size: .82em; }
-.trade-window .trade-purse dd { font-weight: bold; margin: 0; overflow-wrap: anywhere; }
-.trade-window button {
-  color: var(--trudvang-ink);
-  background: var(--trudvang-paper-light);
-  border-color: var(--trudvang-line);
+.trudvang.trade-window .trade-content .trade-purse dt {
+  color: var(--trudvang-on-header-muted);
+  font-size: .87em;
 }
-.trade-window .trade-confirm:enabled {
-  background: var(--trudvang-header);
+.trudvang.trade-window .trade-content .trade-purse dd {
   color: var(--trudvang-on-header);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
-.trade-window .trade-footer { border-top: 1px solid var(--trudvang-line); padding-top: .5rem; }
-.trade-window .trade-footer p { margin: 0 0 .375rem; }
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-content :is(button, input) {
+  color: var(--trudvang-on-header);
+  background: var(--trudvang-header-alt);
+  border-color: var(--trade-divider);
+}
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-content button:enabled:hover,
+.trudvang.trade-window .window-content button.trade-item-row[aria-pressed="true"],
+.trudvang.trade-window .window-content button.trade-confirm:enabled {
+  color: var(--trudvang-on-header);
+  background: var(--trade-selected);
+  border-color: var(--trudvang-on-header-muted);
+}
+.trudvang:is(.trade-window, .trade-amount-dialog) .window-content :is(button, input):focus-visible {
+  outline: 2px solid var(--trudvang-on-header);
+  outline-offset: -2px;
+}
+.trudvang.trade-window .window-content button:disabled:not([aria-pressed="true"]) {
+  color: var(--trudvang-on-header-muted);
+  background: var(--trade-panel);
+  opacity: 1;
+}
+.trudvang.trade-window .window-content button.trade-item-row[aria-pressed="true"]:disabled { opacity: 1; }
+.trade-window .trade-footer { border-top: 1px solid var(--trade-divider); padding-top: .5rem; }
+.trudvang.trade-window .trade-footer p { color: var(--trudvang-on-header-muted); margin: 0 0 .375rem; }
 .trade-window .trade-footer p:empty { display: none; }
 .trade-window .trade-buttons { display: flex; flex-wrap: wrap; gap: .375rem; }
 .trade-window .trade-buttons button { flex: 1; }
 .trade-amount-dialog .trade-amounts { display: grid; gap: .375rem; }
+.trudvang.trade-amount-dialog .trade-amount span { color: var(--trudvang-on-header); }
+.trudvang.trade-amount-dialog .trade-amount small { color: var(--trudvang-on-header-muted); }
 .trade-amount-dialog .trade-amount {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4rem auto;

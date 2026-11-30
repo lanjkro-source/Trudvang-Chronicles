@@ -122,3 +122,33 @@ test("tablet journals pair readable link and body colors with their dark page an
     }
   }
 });
+
+
+test("trade coin labels, amounts and active controls remain readable on dark surfaces", () => {
+  const css = readFileSync(new URL("../styles/trudvang.css", import.meta.url), "utf8");
+  for (const rule of [
+    "--trade-panel: color-mix(in srgb, var(--trudvang-header-alt) 35%, var(--trudvang-header))",
+    "--trade-selected: color-mix(in srgb, var(--trudvang-gold) 16%, var(--trudvang-header-alt))",
+    ".trade-purse dt {\n  color: var(--trudvang-on-header-muted)",
+    ".trade-purse dd {\n  color: var(--trudvang-on-header)",
+    "button.trade-item-row[aria-pressed=\"true\"],\n.trudvang.trade-window .window-content button.trade-confirm:enabled {\n  color: var(--trudvang-on-header);\n  background: var(--trade-selected)"
+  ]) assert.ok(css.replaceAll("\r\n", "\n").includes(rule), rule);
+
+  const rgb = hex => [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+  const mix = (first, weight, second) => rgb(first).map((value, index) => value * weight + rgb(second)[index] * (1 - weight));
+  const luminance = channels => channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+    .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  for (const [id, palette] of Object.entries(PALETTES)) {
+    const panel = mix(palette.headerAlt, .35, palette.header);
+    const selected = mix(palette.gold, .16, palette.headerAlt);
+    for (const [foreground, background] of [
+      [rgb(palette.onHeaderMuted), panel],
+      [rgb(palette.onHeader), panel],
+      [rgb(palette.onHeader), rgb(palette.headerAlt)],
+      [rgb(palette.onHeader), selected]
+    ]) {
+      const light = luminance(foreground), dark = luminance(background);
+      assert.ok((light + .05) / (dark + .05) >= 4.5, id+" trade window contrast");
+    }
+  }
+});
