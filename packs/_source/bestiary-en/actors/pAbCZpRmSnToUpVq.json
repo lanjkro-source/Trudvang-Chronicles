@@ -37,7 +37,7 @@
     {
       "name": "Krum swerd (scimitar)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/krum-swerd.webp",
       "system": {
         "source": "Rulebook, p. 111",
         "category": "oneHandedLight",
@@ -77,7 +77,7 @@
     {
       "name": "Barda makir (battle mace)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
       "system": {
         "source": "Rulebook, p. 112",
         "category": "oneHandedHeavy",
@@ -117,7 +117,7 @@
     {
       "name": "Tvei faldir (two-handed flail)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
       "system": {
         "source": "Rulebook, p. 114",
         "category": "twoHanded",
@@ -157,7 +157,7 @@
     {
       "name": "Small fur-reinforced shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "source": "Rulebook, p. 118",
         "protection": 5,

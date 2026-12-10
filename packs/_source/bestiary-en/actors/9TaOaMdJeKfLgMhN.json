@@ -37,7 +37,7 @@
     {
       "name": "Nagli klubb (spiked club)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/nagli-klubb.webp",
       "system": {
         "source": "Rulebook, p. 111",
         "category": "oneHandedLight",

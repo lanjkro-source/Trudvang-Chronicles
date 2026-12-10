@@ -37,7 +37,7 @@
     {
       "name": "Seax (Dagger or Knife)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/seax.webp",
       "system": {
         "description": "A ubiquitous single-edged knife used for work, ritual blood gifting, throwing, and as a last-resort weapon.",
         "source": "Game Master's Guide, p. 69",

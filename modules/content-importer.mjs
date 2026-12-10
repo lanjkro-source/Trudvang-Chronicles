@@ -48,7 +48,8 @@ import {isGradedState} from "./rules/effect-stacking.mjs";
 // TEMPORARY WORLD MIGRATION — version 72 groups existing name tables under
 // Character Creation / Names; the normal starter import recreates their folder assignment.
 // TEMPORARY WORLD MIGRATION — version 73 imports the torch and lantern in existing worlds.
-const CONTENT_VERSION = 78;
+// Version 79 refreshes official art on starter weapon/shield copies in existing worlds.
+const CONTENT_VERSION = 79;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -71,11 +72,6 @@ function destinationFolder(entry) {
 }
 
 const STARTER_IMAGES = {
-  Seax: "icons/weapons/thrown/dagger-simple.webp", HringSeax: "icons/weapons/thrown/dagger-ringed-steel.webp", Glaaf: "icons/weapons/swords/shortsword-guard.webp", Klubb: "icons/weapons/maces/mace-spiked-simple.webp", KrumSwerd: "icons/weapons/swords/scimitar-guard-brown.webp", LillSpjot: "icons/weapons/polearms/javelin-simple.webp", NagliKlubb: "icons/weapons/maces/mace-spiked-cube-wood.webp", SplitAxi: "icons/weapons/axes/axe-battle-simple.webp", Stafur: "icons/weapons/polearms/spear-simple-engraved.webp",
-  BattleAxe: "icons/weapons/axes/axe-battle-blackened.webp", BeardedAxe: "icons/weapons/axes/axe-crooked-blackened.webp", BardaFaldir: "icons/weapons/maces/flail-cube-grey.webp", BardaHammri: "icons/weapons/hammers/hammer-war-rounding.webp", BardaKlot: "icons/weapons/maces/flail-ball-grey.webp", BardaMakir: "icons/weapons/maces/mace-flanged-steel-grey.webp", BardaSwerd: "icons/weapons/swords/sword-broad-worn.webp", BastjurKedja: "icons/weapons/maces/flail-spiked-grey.webp", Broadsword: "icons/weapons/swords/sword-broad-worn.webp", DropiAxi: "icons/weapons/axes/axe-battle-broad-nooks.webp", Hakk: "icons/weapons/thrown/throwing-pick.webp", Miekka: "icons/weapons/swords/sword-runed-glowing.webp", StaafSpjot: "icons/weapons/polearms/spear-flared-steel.webp", StakkSwerd: "icons/weapons/swords/sword-guard-worn.webp", StjornMakir: "icons/weapons/maces/flail-morning-star.webp",
-  BreidSpjot: "icons/weapons/polearms/glaive-simple.webp", LongSpear: "icons/weapons/polearms/pike-flared-brown.webp", TwoHandedAxe: "icons/weapons/axes/axe-double-simple-brown.webp", TveiFaldir: "icons/weapons/maces/flail-spiked.webp", TveiHakk: "icons/weapons/polearms/halberd-crescent-steel.webp", TveiHammri: "icons/weapons/hammers/hammer-war-rounding.webp", TveiKlubb: "icons/weapons/maces/mace-spiked-steel-wood.webp", TwoHandedSword: "icons/weapons/swords/greatsword-guard.webp",
-  HuntingBow: "icons/weapons/bows/shortbow-recurve.webp", Longbow: "icons/weapons/bows/longbow-recurve-brown.webp", TveBogi: "icons/weapons/bows/bow-ornamental-carved-brown.webp", Slingu: "icons/weapons/thrown/throwing-stone.webp", StafurSlingu: "icons/weapons/thrown/throwing-rock.webp", Crossbow: "icons/weapons/crossbows/crossbow-heavy.webp", VolkKrossbogur: "icons/weapons/crossbows/crossbow-simple-brown.webp", TunkurKrossbogur: "icons/weapons/crossbows/crossbow-heavy-black.webp",
-  SmallShield: "icons/equipment/shield/buckler-wooden-boss-brown.webp", MediumShield: "icons/equipment/shield/round-wooden-boss-steel-brown.webp", LargeShield: "icons/equipment/shield/kite-wooden-boss-steel-brown.webp", SmallFurShield: "icons/equipment/shield/buckler-boss-iron-wood-brown.webp", MediumFurShield: "icons/equipment/shield/round-wooden-reinforced-boss-steel.webp", LargeFurShield: "icons/equipment/shield/kite-wooden-boss-steel-red.webp", SmallMetalShield: "icons/equipment/shield/buckler-iron-cross-gray.webp", MediumMetalShield: "icons/equipment/shield/heater-steel-gray.webp", LargeMetalShield: "icons/equipment/shield/scutum-steel-worn.webp",
   Argmurkla: "icons/consumables/potions/conical-mushroom-poison-red.webp", Gaveblom: "icons/consumables/plants/leaf-herb-green.webp", FrostboarFat: "icons/consumables/potions/bottle-bulb-corked-green.webp", Grindblom: "icons/consumables/plants/leaf-hastate-white-green.webp", Manetter: "icons/consumables/potions/bottle-conical-corked-labeled-skull-poison-green.webp", Pustartobak: "icons/consumables/plants/dried-herb-bundle-brown.webp", DragonBlood: "icons/consumables/potions/bottle-round-corked-red.webp", Svartljunghed: "icons/consumables/plants/grass-bundle-green.webp", Tornrot: "icons/consumables/plants/dried-stem-vine-root-bramble-brown.webp", Trollilles: "icons/consumables/plants/leaf-maple-green-purple.webp", Tungelin: "icons/consumables/plants/leaf-serrated-pink.webp"
 };
 
@@ -734,6 +730,55 @@ async function upsertActors(source, folders, translationsByKey) {
   return updated;
 }
 
+const LEGACY_EQUIPMENT_IMAGES = new Set([
+  "icons/svg/sword.svg", "icons/svg/shield.svg", "icons/weapons/axes/axe-battle-blackened.webp",
+  "icons/weapons/crossbows/crossbow-heavy.webp", "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+  "icons/weapons/thrown/dagger-simple.webp", "icons/weapons/polearms/spear-simple-engraved.webp",
+  "icons/weapons/thrown/dagger-ringed-steel.webp", "icons/weapons/swords/shortsword-guard.webp",
+  "icons/weapons/maces/mace-spiked-simple.webp", "icons/weapons/swords/scimitar-guard-brown.webp",
+  "icons/weapons/polearms/javelin-simple.webp", "icons/weapons/maces/mace-spiked-cube-wood.webp",
+  "icons/weapons/axes/axe-battle-simple.webp", "icons/weapons/axes/axe-crooked-blackened.webp",
+  "icons/weapons/maces/flail-cube-grey.webp", "icons/weapons/hammers/hammer-war-rounding.webp",
+  "icons/weapons/maces/flail-ball-grey.webp", "icons/weapons/maces/mace-flanged-steel-grey.webp",
+  "icons/weapons/swords/sword-broad-worn.webp", "icons/weapons/maces/flail-spiked-grey.webp",
+  "icons/weapons/axes/axe-battle-broad-nooks.webp", "icons/weapons/thrown/throwing-pick.webp",
+  "icons/weapons/swords/sword-runed-glowing.webp", "icons/weapons/polearms/spear-flared-steel.webp",
+  "icons/weapons/swords/sword-guard-worn.webp", "icons/weapons/maces/flail-morning-star.webp",
+  "icons/weapons/polearms/glaive-simple.webp", "icons/weapons/polearms/pike-flared-brown.webp",
+  "icons/weapons/axes/axe-double-simple-brown.webp", "icons/weapons/maces/flail-spiked.webp",
+  "icons/weapons/polearms/halberd-crescent-steel.webp", "icons/weapons/maces/mace-spiked-steel-wood.webp",
+  "icons/weapons/swords/greatsword-guard.webp", "icons/weapons/bows/shortbow-recurve.webp",
+  "icons/weapons/bows/longbow-recurve-brown.webp", "icons/weapons/thrown/throwing-stone.webp",
+  "icons/weapons/thrown/throwing-rock.webp", "icons/weapons/crossbows/crossbow-simple-brown.webp",
+  "icons/weapons/crossbows/crossbow-heavy-black.webp",
+  "icons/equipment/shield/buckler-wooden-boss-brown.webp",
+  "icons/equipment/shield/round-wooden-boss-steel-brown.webp",
+  "icons/equipment/shield/kite-wooden-boss-steel-brown.webp",
+  "icons/equipment/shield/buckler-boss-iron-wood-brown.webp",
+  "icons/equipment/shield/round-wooden-reinforced-boss-steel.webp",
+  "icons/equipment/shield/kite-wooden-boss-steel-red.webp",
+  "icons/equipment/shield/buckler-iron-cross-gray.webp",
+  "icons/equipment/shield/heater-steel-gray.webp", "icons/equipment/shield/scutum-steel-worn.webp"
+]);
+
+// TEMPORARY WORLD MIGRATION — replace only the generic weapon/shield icons on managed
+// starter copies. Custom images, item rules, and quantities remain untouched.
+async function syncStarterEquipmentImages(source) {
+  const imageByStarterId = new Map(source.items
+    .filter(item => ["weapon", "shield"].includes(item.type))
+    .map(item => [starterKey(item.nameKey), item.img]));
+  const actors = new Set(Array.from(game.actors ?? []));
+  for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) if (token.actor) actors.add(token.actor);
+  for (const actor of actors) {
+    const updates = Array.from(actor.items ?? []).flatMap(item => {
+      if (!["weapon", "shield"].includes(item.type) || !LEGACY_EQUIPMENT_IMAGES.has(item.img)) return [];
+      const img = imageByStarterId.get(flagOf(item));
+      return img && img !== item.img ? [{_id: item.id, img}] : [];
+    });
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
+}
+
 // Compendium packs are named bestiary-<lang>; they are discovered from the live registry so
 // this path never duplicates the list declared in system.json nor imports the 500 kB
 // generated catalogue module at startup.
@@ -1358,8 +1403,8 @@ export async function importStarterContent({force = false} = {}) {
     const importedLocale = String(game.settings.get(SYSTEM_ID, "starterContentLocale") || "");
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
-    // TEMPORARY WORLD MIGRATION — versions 74–77 need only the updated journals (74–75), group, overload template and starter scenes.
-    const partialUpdate = !force && [74, 75, 76, 77].includes(installed) && CONTENT_VERSION === 78 && importedLocale === currentLocale;
+    // TEMPORARY WORLD MIGRATION — versions 74–78 need only updated journals (74–75), group, overload, starter scenes and weapon art.
+    const partialUpdate = !force && [74, 75, 76, 77, 78].includes(installed) && CONTENT_VERSION === 79 && importedLocale === currentLocale;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
     if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
@@ -1379,14 +1424,16 @@ export async function importStarterContent({force = false} = {}) {
 
     const folders = {};
     // TEMPORARY WORLD MIGRATION — keep the active scene and other installed content for this narrow update.
-    const folderEntries = Object.entries(source.folders).filter(([slug]) => !partialUpdate || ["characters", "gmItems", "gmNature"].includes(slug));
+    const folderEntries = Object.entries(source.folders).filter(([slug]) => !partialUpdate
+      || ["characters", "gmItems", "gmNature", "weaponsLight", "weaponsHeavy", "weaponsTwoHanded", "weaponsRanged", "shields"].includes(slug));
     for (const [slug, config] of folderEntries) folders[slug] = await upsertFolder(slug, config, translationsByKey.get(config.nameKey), config.parent ? folders[config.parent] : undefined);
     if (partialUpdate) {
       if (installed < 76) await refreshCreationJournalPages(installed === 74 ? ["archetypes", "religions"] : ["archetypes"]);
-      const newContent = {...source, items: source.items.filter(item => item.system?.catalogId === OVERLOAD_ID),
+      const newContent = {...source, items: source.items.filter(item => item.system?.catalogId === OVERLOAD_ID || ["weapon", "shield"].includes(item.type)),
         actors: source.actors.filter(actor => actor.type === "group")};
       await upsertBaseItems(newContent, folders, translationsByKey, {prune: false});
       await upsertActors(newContent, folders, translationsByKey);
+      await syncStarterEquipmentImages(source);
       if (game.scenes && globalThis.Scene) {
         await upsertDefaultScene();
         await upsertWelcomeScene({activate: false});
@@ -1410,6 +1457,7 @@ export async function importStarterContent({force = false} = {}) {
 
     await rebuildTables(source, folders, translationsByKey);
     await upsertActors(source, folders, translationsByKey);
+    await syncStarterEquipmentImages(source);
     const pregeneratedActors = await installPregeneratedActors(source.items, folders.npcs, localizeTree);
     await importBestiaryAnimals(folders);
     await upsertJournals();

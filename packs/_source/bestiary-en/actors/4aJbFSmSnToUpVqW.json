@@ -68,7 +68,7 @@
     {
       "name": "Veidi Bogi (Hunting Bow)",
       "type": "weapon",
-      "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/veidi-bogi.webp",
       "system": {
         "description": "A simple hunting bow. It deals full damage at short range and half damage at long range.",
         "source": "Game Master's Guide, p. 74",
@@ -115,7 +115,7 @@
     {
       "name": "Lill spjót (short spear)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/lill-spjot.webp",
       "system": {
         "source": "Rulebook, p. 111",
         "category": "oneHandedLight",
@@ -157,7 +157,7 @@
     {
       "name": "Small Wooden Shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "A quick shield allowing three weapon actions per round. Shields are used primarily to parry successful melee attacks.",
         "source": "Game Master's Guide, p. 76",

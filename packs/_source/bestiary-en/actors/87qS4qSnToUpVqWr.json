@@ -6,7 +6,7 @@
     {
       "name": "Barda Axi (Battle Axe)",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-axi.webp",
       "system": {
         "description": "A refined and enlarged hand axe designed for combat.",
         "source": "Game Master's Guide, p. 70",
@@ -48,7 +48,7 @@
     {
       "name": "Medium Wooden Shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "description": "A balanced shield allowing two weapon actions per round. On a successful parry, damage is applied to the shield.",
         "source": "Game Master's Guide, p. 76",

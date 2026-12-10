@@ -37,7 +37,7 @@
     {
       "name": "Nagli klubb (massue à pointes)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/nagli-klubb.webp",
       "system": {
         "source": "Livre des règles, p. 111",
         "category": "oneHandedLight",

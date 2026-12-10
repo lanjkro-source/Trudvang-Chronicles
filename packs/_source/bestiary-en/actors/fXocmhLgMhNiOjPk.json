@@ -37,7 +37,7 @@
     {
       "name": "Staaf spjót (hunting spear)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
       "system": {
         "source": "Rulebook, p. 112",
         "category": "oneHandedHeavy",
@@ -79,7 +79,7 @@
     {
       "name": "Tvei faldir (two-handed flail)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
       "system": {
         "source": "Rulebook, p. 114",
         "category": "twoHanded",
@@ -119,7 +119,7 @@
     {
       "name": "Medium metal-reinforced shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "source": "Rulebook, p. 118",
         "protection": 7,

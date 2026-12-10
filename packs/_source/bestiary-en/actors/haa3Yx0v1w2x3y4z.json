@@ -6,7 +6,7 @@
     {
       "name": "Glaaf (Short Sword)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
       "system": {
         "description": "A short sword, usually double-edged, common in eastern Trudvang and associated with the ancient Brots.",
         "source": "Game Master's Guide, p. 69",
@@ -48,7 +48,7 @@
     {
       "name": "Small Wooden Shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "A quick shield allowing three weapon actions per round. Shields are used primarily to parry successful melee attacks.",
         "source": "Game Master's Guide, p. 76",

@@ -37,7 +37,7 @@
     {
       "name": "Tvei klubb (two-handed club)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
       "system": {
         "source": "Rulebook, p. 114",
         "category": "twoHanded",

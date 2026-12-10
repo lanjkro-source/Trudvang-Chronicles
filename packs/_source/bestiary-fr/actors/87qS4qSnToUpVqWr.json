@@ -6,7 +6,7 @@
     {
       "name": "Barda axi (hache de bataille)",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-axi.webp",
       "system": {
         "description": "Une hache d'arme raffinée et agrandie, conçue pour le combat.",
         "source": "Guide du maître, p. 70",
@@ -48,7 +48,7 @@
     {
       "name": "Bouclier moyen en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "description": "Un bouclier équilibré permettant deux actions d'arme par tour. En cas de parade réussie, les dégâts s'appliquent au bouclier.",
         "source": "Guide du maître, p. 76",

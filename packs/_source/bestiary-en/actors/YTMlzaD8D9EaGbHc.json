@@ -6,7 +6,7 @@
     {
       "name": "Tvei Swerd (Two-Handed Sword)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
       "system": {
         "description": "A huge, heavy sword that sacrifices speed for reach, power, and terror on the battlefield.",
         "source": "Game Master's Guide, p. 72",

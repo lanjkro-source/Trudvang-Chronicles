@@ -37,7 +37,7 @@
     {
       "name": "Glaaf (épée courte)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
       "system": {
         "description": "Une épée courte généralement à double tranchant, courante dans l'est de Trudvang et associée aux anciens Brots.",
         "source": "Guide du maître, p. 69",
@@ -79,7 +79,7 @@
     {
       "name": "Barda swerd (épée de bataille)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-swerd.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",
@@ -119,7 +119,7 @@
     {
       "name": "Tvei swerd (épée à deux mains)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
       "system": {
         "description": "Une épée immense et lourde qui sacrifie la vitesse à la portée, à la puissance et à la terreur sur le champ de bataille.",
         "source": "Guide du maître, p. 72",
@@ -161,7 +161,7 @@
     {
       "name": "Petit bouclier en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "Un bouclier rapide permettant trois actions d'arme par tour. Les boucliers servent avant tout à parer les attaques au contact réussies.",
         "source": "Guide du maître, p. 76",

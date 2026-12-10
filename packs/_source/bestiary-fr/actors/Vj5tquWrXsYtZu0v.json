@@ -68,7 +68,7 @@
     {
       "name": "Split axi (hache à une main)",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/split-axi.webp",
       "system": {
         "source": "Livre des règles, p. 111",
         "category": "oneHandedLight",

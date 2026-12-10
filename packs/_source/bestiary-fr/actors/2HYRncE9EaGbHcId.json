@@ -37,7 +37,7 @@
     {
       "name": "Stafur (bâton)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stafur.webp",
       "system": {
         "source": "Livre des règles, p. 111",
         "category": "oneHandedLight",

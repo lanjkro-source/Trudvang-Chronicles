@@ -6,7 +6,7 @@
     {
       "name": "Glaaf (épée courte)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
       "system": {
         "description": "Une épée courte généralement à double tranchant, courante dans l'est de Trudvang et associée aux anciens Brots.",
         "source": "Guide du maître, p. 69",
@@ -48,7 +48,7 @@
     {
       "name": "Petit bouclier en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "Un bouclier rapide permettant trois actions d'arme par tour. Les boucliers servent avant tout à parer les attaques au contact réussies.",
         "source": "Guide du maître, p. 76",

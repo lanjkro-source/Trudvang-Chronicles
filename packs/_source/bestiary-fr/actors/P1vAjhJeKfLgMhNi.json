@@ -37,7 +37,7 @@
     {
       "name": "Breid spjót (lance à lame large)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/breid-spjot.webp",
       "system": {
         "source": "Livre des règles, p. 114",
         "category": "twoHanded",

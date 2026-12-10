@@ -68,7 +68,7 @@
     {
       "name": "Barda klót (battle chain)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-klot.webp",
       "system": {
         "source": "Rulebook, p. 112",
         "category": "oneHandedHeavy",

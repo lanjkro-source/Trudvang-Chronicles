@@ -37,7 +37,7 @@
     {
       "name": "Stjorn makir (étoile du matin)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stjorn-makir.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",

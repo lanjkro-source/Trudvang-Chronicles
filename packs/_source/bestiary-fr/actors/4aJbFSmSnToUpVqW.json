@@ -68,7 +68,7 @@
     {
       "name": "Veidi bogi (arc de chasse)",
       "type": "weapon",
-      "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/veidi-bogi.webp",
       "system": {
         "description": "Un arc de chasse simple. Il inflige tous ses dégâts à courte portée et la moitié à longue portée.",
         "source": "Guide du maître, p. 74",
@@ -115,7 +115,7 @@
     {
       "name": "Lill spjót (lance courte)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/lill-spjot.webp",
       "system": {
         "source": "Livre des règles, p. 111",
         "category": "oneHandedLight",
@@ -157,7 +157,7 @@
     {
       "name": "Petit bouclier en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "Un bouclier rapide permettant trois actions d'arme par tour. Les boucliers servent avant tout à parer les attaques au contact réussies.",
         "source": "Guide du maître, p. 76",

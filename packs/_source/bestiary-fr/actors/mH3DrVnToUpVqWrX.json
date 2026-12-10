@@ -37,7 +37,7 @@
     {
       "name": "Barda hammri (marteau de bataille)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-hammri.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",
@@ -77,7 +77,7 @@
     {
       "name": "Tvei axi (hache à deux mains)",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-axi.webp",
       "system": {
         "description": "Une puissante hache à deux mains. Les plus beaux exemplaires utilisent le fer pour le manche comme pour la tête.",
         "source": "Guide du maître, p. 72",

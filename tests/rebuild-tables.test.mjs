@@ -68,7 +68,7 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75, 76]) test(`version 78 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+for (const previousVersion of [74, 75, 76]) test(`version 79 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
   const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
@@ -103,7 +103,7 @@ for (const previousVersion of [74, 75, 76]) test(`version 78 installs shared con
     actors.push(...data);
   }};
   globalThis.Item = {async createDocuments(data) {
-    items.push(...data);
+    items.push(...data.map(item => ({...item, getFlag: (namespace, key) => item.flags?.[namespace]?.[key]})));
   }};
   globalThis.ui = {notifications:{error:(_message)=>assert.fail("Starter migration failed")}};
   globalThis.fetch=async url=>{
@@ -116,7 +116,7 @@ for (const previousVersion of [74, 75, 76]) test(`version 78 installs shared con
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),78);
+  assert.equal(settings.get("starterContentVersion"),79);
   assert.equal(actors.length,1);
   assert.equal(actors[0].type,"group");
   const grant=previousVersion === 76 ? actorWrites[0] : actors[0];
@@ -128,10 +128,10 @@ for (const previousVersion of [74, 75, 76]) test(`version 78 installs shared con
     assert.equal(grant.items,undefined);
     assert.equal(actors[0].system.money.gold,5);
   }
-  assert.equal(items.length,1);
-  assert.equal(items[0].name,"Surchargé");
-  assert.equal(items[0].ownership.default,0);
-  assert.equal(folders.get(items[0].folder).name,"Nature");
+  const overload = items.find(item => item.name === "Surchargé");
+  assert.ok(overload);
+  assert.equal(overload.ownership.default,0);
+  assert.equal(folders.get(overload.folder).name,"Nature");
   assert.deepEqual([...changed.keys()], previousVersion === 74 ? ["warrior","joaringFaith"] : previousVersion === 75 ? ["warrior"] : []);
   if (previousVersion < 76) assert.ok(changed.get("warrior").includes("</p><p>À la création, cet archétype accorde 50 points de création supplémentaires"));
   if (previousVersion === 74) assert.match(changed.get("joaringFaith"), /<h2>Panthéon<\/h2>/);

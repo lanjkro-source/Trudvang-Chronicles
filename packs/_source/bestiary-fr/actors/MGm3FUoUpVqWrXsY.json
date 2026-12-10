@@ -6,7 +6,7 @@
     {
       "name": "Tvei swerd (épée sacrée à deux mains)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
       "system": {
         "description": "Une épée immense et lourde qui sacrifie la vitesse à la portée, à la puissance et à la terreur sur le champ de bataille.",
         "source": "Guide du maître, p. 72",

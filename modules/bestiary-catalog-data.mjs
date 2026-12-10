@@ -680,7 +680,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.Vj5tquWrXsYtZu0v.Weapon2",
           "type": "weapon",
-          "img": "icons/weapons/axes/axe-battle-blackened.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/split-axi.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -1174,7 +1174,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.yIVEN4x3y4z5A6B7.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -1212,7 +1212,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.yIVEN4x3y4z5A6B7.Weapon1",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.LargeShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -1251,7 +1251,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.yIVEN4x3y4z5A6B7.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -3336,7 +3336,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.vRp0IPgMhNiOjPkQ.Weapon3",
           "type": "weapon",
-          "img": "icons/weapons/axes/axe-battle-blackened.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/dropi-axi.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -3374,7 +3374,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.vRp0IPgMhNiOjPkQ.Weapon4",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -3412,7 +3412,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.vRp0IPgMhNiOjPkQ.Weapon5",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.MediumShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -4184,7 +4184,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.XXAWJ4x3y4z5A6B7.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/krum-swerd.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -4222,7 +4222,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.XXAWJ4x3y4z5A6B7.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-klot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -4260,7 +4260,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.XXAWJ4x3y4z5A6B7.Weapon3",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -4298,7 +4298,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.XXAWJ4x3y4z5A6B7.Weapon4",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -5157,7 +5157,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.SCJYHSnToUpVqWrX.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/stakk-swerd.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -5195,7 +5195,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.SCJYHSnToUpVqWrX.Weapon2",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.MediumShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -5668,7 +5668,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.WXp0rgJeKfLgMhNi.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.Glaaf.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG69",
@@ -5708,7 +5708,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.WXp0rgJeKfLgMhNi.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-swerd.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -5746,7 +5746,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.WXp0rgJeKfLgMhNi.Weapon3",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.TwoHandedSword.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG72",
@@ -5786,7 +5786,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.WXp0rgJeKfLgMhNi.Weapon4",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -6228,7 +6228,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.ZKvM6WoUpVqWrXsY.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-klot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -6476,7 +6476,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.5E4MWXoUpVqWrXsY.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/seax.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.Seax.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG69",
@@ -8327,7 +8327,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.9TaOaMdJeKfLgMhN.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/nagli-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -9067,7 +9067,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.QY69m6y4z5A6B7C8.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/stjorn-makir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -9441,7 +9441,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.BWRXF3w2x3y4z5A6.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/stafur.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -11306,7 +11306,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.AQLKcKdJeKfLgMhN.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -11532,7 +11532,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.P1vAjhJeKfLgMhNi.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/breid-spjot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -12075,7 +12075,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.BxtjNXpVqWrXsYtZ.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -12302,7 +12302,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.2HYRncE9EaGbHcId.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/stafur.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -12778,7 +12778,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.UvKevaFaGbHcIdJe.Weapon1",
           "type": "weapon",
-          "img": "icons/weapons/axes/axe-battle-blackened.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/split-axi.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -13204,7 +13204,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.pAbCZpRmSnToUpVq.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/krum-swerd.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -13242,7 +13242,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.pAbCZpRmSnToUpVq.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -13280,7 +13280,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.pAbCZpRmSnToUpVq.Weapon3",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -13318,7 +13318,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.pAbCZpRmSnToUpVq.Weapon4",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
             "protection": 5,
@@ -13846,7 +13846,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.cRrA21u0v1w2x3y4.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -13886,7 +13886,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.cRrA21u0v1w2x3y4.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -14366,7 +14366,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.mH3DrVnToUpVqWrX.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-hammri.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -14404,7 +14404,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.mH3DrVnToUpVqWrX.Weapon2",
           "type": "weapon",
-          "img": "icons/weapons/axes/axe-battle-blackened.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-axi.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.TwoHandedAxe.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG72",
@@ -14897,7 +14897,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.fXocmhLgMhNiOjPk.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -14937,7 +14937,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.fXocmhLgMhNiOjPk.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -14975,7 +14975,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.fXocmhLgMhNiOjPk.Weapon3",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
             "protection": 7,
@@ -15543,7 +15543,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.lfC0p0tZu0v1w2x3.Weapon1",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -15581,7 +15581,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.lfC0p0tZu0v1w2x3.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
             "category": "twoHanded",
@@ -16033,7 +16033,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.4aJbFSmSnToUpVqW.Weapon1",
           "type": "weapon",
-          "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/veidi-bogi.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.HuntingBow.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG74",
@@ -16078,7 +16078,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.4aJbFSmSnToUpVqW.Weapon2",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/lill-spjot.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
             "category": "oneHandedLight",
@@ -16118,7 +16118,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.4aJbFSmSnToUpVqW.Weapon3",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -19587,7 +19587,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.haa3Yx0v1w2x3y4z.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.Glaaf.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG69",
@@ -19627,7 +19627,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.haa3Yx0v1w2x3y4z.Weapon1",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -19787,7 +19787,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.p7e142v1w2x3y4z5.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/breid-swerd.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.Broadsword.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG70",
@@ -19827,7 +19827,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.p7e142v1w2x3y4z5.Weapon1",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -19989,7 +19989,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.MGm3FUoUpVqWrXsY.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.TwoHandedSword.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG72",
@@ -20120,7 +20120,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.YTMlzaD8D9EaGbHc.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.TwoHandedSword.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG72",
@@ -20259,7 +20259,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.87qS4qSnToUpVqWr.Weapon0",
           "type": "weapon",
-          "img": "icons/weapons/axes/axe-battle-blackened.webp",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-axi.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.BattleAxe.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG70",
@@ -20299,7 +20299,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.87qS4qSnToUpVqWr.Weapon1",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.MediumShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",
@@ -20461,7 +20461,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.zPJ2A4v1w2x3y4z5.Weapon0",
           "type": "weapon",
-          "img": "icons/svg/sword.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/barda-swerd.webp",
           "system": {
             "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
             "category": "oneHandedHeavy",
@@ -20499,7 +20499,7 @@ export const BESTIARY_ENTRIES = [
         {
           "nameKey": "TRUDVANG.Content.Creature.zPJ2A4v1w2x3y4z5.Weapon1",
           "type": "shield",
-          "img": "icons/svg/shield.svg",
+          "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
           "system": {
             "descriptionKey": "TRUDVANG.Content.Item.LargeShield.Description",
             "sourceKey": "TRUDVANG.Content.Source.GMG76",

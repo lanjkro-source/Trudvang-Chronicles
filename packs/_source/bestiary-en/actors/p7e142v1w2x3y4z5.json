@@ -6,7 +6,7 @@
     {
       "name": "Breid Swerd (Broadsword)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/breid-swerd.webp",
       "system": {
         "description": "A robust cutting sword, commonly wielded by Mittlander warriors and sometimes used as a paired weapon.",
         "source": "Game Master's Guide, p. 70",
@@ -48,7 +48,7 @@
     {
       "name": "Small Wooden Shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "A quick shield allowing three weapon actions per round. Shields are used primarily to parry successful melee attacks.",
         "source": "Game Master's Guide, p. 76",

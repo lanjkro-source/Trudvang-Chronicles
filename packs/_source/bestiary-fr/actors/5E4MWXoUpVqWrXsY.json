@@ -37,7 +37,7 @@
     {
       "name": "Seax (dague/couteau)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/seax.webp",
       "system": {
         "description": "Un couteau à un seul tranchant omniprésent, utilisé pour le travail, le don rituel de sang, le jet et comme arme de dernier recours.",
         "source": "Guide du maître, p. 69",

@@ -37,7 +37,7 @@
     {
       "name": "Staaf spjót (lance de chasse)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",
@@ -79,7 +79,7 @@
     {
       "name": "Tvei faldir (fléau à deux mains)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
       "system": {
         "source": "Livre des règles, p. 114",
         "category": "twoHanded",
@@ -119,7 +119,7 @@
     {
       "name": "Bouclier moyen renforcé de métal",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "source": "Livre des règles, p. 118",
         "protection": 7,

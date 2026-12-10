@@ -6,7 +6,7 @@
     {
       "name": "Barda makir (battle mace)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
       "system": {
         "source": "Rulebook, p. 112",
         "category": "oneHandedHeavy",
@@ -46,7 +46,7 @@
     {
       "name": "Large Wooden Shield",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
       "system": {
         "description": "A slow but highly protective shield allowing one weapon action per round.",
         "source": "Game Master's Guide, p. 76",
@@ -87,7 +87,7 @@
     {
       "name": "Tvei klubb (two-handed club)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
       "system": {
         "source": "Rulebook, p. 114",
         "category": "twoHanded",

@@ -37,7 +37,7 @@
     {
       "name": "Stakk swerd (épée d’armes)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stakk-swerd.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",
@@ -77,7 +77,7 @@
     {
       "name": "Bouclier moyen en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "description": "Un bouclier équilibré permettant deux actions d'arme par tour. En cas de parade réussie, les dégâts s'appliquent au bouclier.",
         "source": "Guide du maître, p. 76",

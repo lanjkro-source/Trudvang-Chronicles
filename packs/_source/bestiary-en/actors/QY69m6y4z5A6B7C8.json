@@ -37,7 +37,7 @@
     {
       "name": "Stjorn makir (morning star)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stjorn-makir.webp",
       "system": {
         "source": "Rulebook, p. 112",
         "category": "oneHandedHeavy",

@@ -37,7 +37,7 @@
     {
       "name": "Tvei klubb (massue à deux mains)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
       "system": {
         "source": "Livre des règles, p. 114",
         "category": "twoHanded",

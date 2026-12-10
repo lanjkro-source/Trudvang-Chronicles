@@ -493,7 +493,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Glaaf.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/glaaf.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.Glaaf.Description",
@@ -523,7 +523,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.HringSeax.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/hring-seax.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.HringSeax.Description",
@@ -553,7 +553,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Klubb.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/klubb.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -582,7 +582,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.KrumSwerd.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/krum-swerd.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -611,7 +611,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LillSpjot.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/lill-spjot.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -642,7 +642,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.NagliKlubb.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/nagli-klubb.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -671,7 +671,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Seax.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/seax.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.Seax.Description",
@@ -702,7 +702,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SplitAxi.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/split-axi.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -733,7 +733,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Stafur.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stafur.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -762,7 +762,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BardaFaldir.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-faldir.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -791,7 +791,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BardaHammri.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-hammri.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -820,7 +820,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BardaKlot.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-klot.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -849,7 +849,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BardaMakir.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-makir.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -878,7 +878,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BardaSwerd.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-swerd.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -907,7 +907,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BastjurKedja.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bastjur-kedja.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -936,7 +936,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BattleAxe.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/barda-axi.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.BattleAxe.Description",
@@ -966,7 +966,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BeardedAxe.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/villtur-axi.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.BeardedAxe.Description",
@@ -996,7 +996,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Broadsword.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/breid-swerd.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.Broadsword.Description",
@@ -1026,7 +1026,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.DropiAxi.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/dropi-axi.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1055,7 +1055,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Hakk.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/hakk.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1084,7 +1084,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Miekka.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/miekka.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1115,7 +1115,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.StaafSpjot.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1146,7 +1146,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.StakkSwerd.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stakk-swerd.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1175,7 +1175,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.StjornMakir.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stjorn-makir.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook112",
@@ -1204,7 +1204,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.BreidSpjot.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/breid-spjot.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
@@ -1233,7 +1233,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LongSpear.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/spjot.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.LongSpear.Description",
@@ -1263,7 +1263,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TveiFaldir.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
@@ -1292,7 +1292,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TveiHakk.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-hakk.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
@@ -1321,7 +1321,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TveiHammri.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-hammri.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
@@ -1350,7 +1350,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TveiKlubb.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-klubb.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook114",
@@ -1379,7 +1379,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TwoHandedAxe.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-axi.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.TwoHandedAxe.Description",
@@ -1409,7 +1409,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TwoHandedSword.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-swerd.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.TwoHandedSword.Description",
@@ -1439,7 +1439,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Crossbow.Name",
       "type": "weapon",
-      "img": "icons/weapons/crossbows/crossbow-heavy.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/krossbogur.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.Crossbow.Description",
@@ -1475,7 +1475,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.HuntingBow.Name",
       "type": "weapon",
-      "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/veidi-bogi.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.HuntingBow.Description",
@@ -1511,7 +1511,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LillSpjotThrown.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/lill-spjot.webp",
       "folder": "weapons",
       "folderOverride": "weaponsRanged",
       "system": {
@@ -1542,7 +1542,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SeaxThrown.Name",
       "type": "weapon",
-      "img": "icons/weapons/thrown/dagger-simple.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/seax.webp",
       "folder": "weapons",
       "folderOverride": "weaponsRanged",
       "system": {
@@ -1574,7 +1574,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Longbow.Name",
       "type": "weapon",
-      "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/lang-bogi.webp",
       "folder": "weapons",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.Longbow.Description",
@@ -1610,7 +1610,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.MiekkaThrown.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/miekka.webp",
       "folder": "weapons",
       "folderOverride": "weaponsRanged",
       "system": {
@@ -1641,7 +1641,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Slingu.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/slingu.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook116",
@@ -1675,7 +1675,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SplitAxiThrown.Name",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/split-axi.webp",
       "folder": "weapons",
       "folderOverride": "weaponsRanged",
       "system": {
@@ -1706,7 +1706,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.StaafSpjotThrown.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/staaf-spjot.webp",
       "folder": "weapons",
       "folderOverride": "weaponsRanged",
       "system": {
@@ -1737,7 +1737,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.StafurSlingu.Name",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/stafur-slingu.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook116",
@@ -1771,7 +1771,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TunkurKrossbogur.Name",
       "type": "weapon",
-      "img": "icons/weapons/crossbows/crossbow-heavy.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/tunkur-krossbogur.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook116",
@@ -1805,7 +1805,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.TveBogi.Name",
       "type": "weapon",
-      "img": "icons/weapons/bows/bow-ornamental-carved-brown.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/tve-bogi.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook116",
@@ -1839,7 +1839,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.VolkKrossbogur.Name",
       "type": "weapon",
-      "img": "icons/weapons/crossbows/crossbow-heavy.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/volk-krossbogur.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook116",
@@ -2075,7 +2075,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LargeFurShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2102,7 +2102,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LargeMetalShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2129,7 +2129,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.LargeShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/grand-bouclier.webp",
       "folder": "armor",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.LargeShield.Description",
@@ -2157,7 +2157,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.MediumFurShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2184,7 +2184,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.MediumMetalShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2211,7 +2211,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.MediumShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "folder": "armor",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.MediumShield.Description",
@@ -2239,7 +2239,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SmallFurShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2266,7 +2266,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SmallMetalShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "folder": "armor",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook118",
@@ -2293,7 +2293,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.SmallShield.Name",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "folder": "armor",
       "system": {
         "descriptionKey": "TRUDVANG.Content.Item.SmallShield.Description",
@@ -3072,7 +3072,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Blodstor.Name",
       "type": "weapon",
-      "img": "icons/weapons/polearms/spear-simple-engraved.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/blodstor.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",
@@ -3103,7 +3103,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.VitnerStafur.Name",
       "type": "weapon",
-      "img": "icons/weapons/polearms/spear-simple-engraved.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/vitner-stafur.webp",
       "folder": "weapons",
       "system": {
         "sourceKey": "TRUDVANG.Content.Source.Rulebook111",

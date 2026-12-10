@@ -6,7 +6,7 @@
     {
       "name": "Breid swerd (épée large)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/breid-swerd.webp",
       "system": {
         "description": "Une épée de taille robuste, maniée couramment par les guerriers mittlanders et parfois utilisée comme arme d'appoint.",
         "source": "Guide du maître, p. 70",
@@ -48,7 +48,7 @@
     {
       "name": "Petit bouclier en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/petit-bouclier.webp",
       "system": {
         "description": "Un bouclier rapide permettant trois actions d'arme par tour. Les boucliers servent avant tout à parer les attaques au contact réussies.",
         "source": "Guide du maître, p. 76",

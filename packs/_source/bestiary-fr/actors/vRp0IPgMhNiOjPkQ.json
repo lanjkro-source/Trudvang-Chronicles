@@ -130,7 +130,7 @@
     {
       "name": "Dropi axi (hache pendule)",
       "type": "weapon",
-      "img": "icons/weapons/axes/axe-battle-blackened.webp",
+      "img": "systems/trudvang-chronicles/assets/weapons/dropi-axi.webp",
       "system": {
         "source": "Livre des règles, p. 112",
         "category": "oneHandedHeavy",
@@ -170,7 +170,7 @@
     {
       "name": "Tvei faldir (fléau à deux mains)",
       "type": "weapon",
-      "img": "icons/svg/sword.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/tvei-faldir.webp",
       "system": {
         "source": "Livre des règles, p. 114",
         "category": "twoHanded",
@@ -210,7 +210,7 @@
     {
       "name": "Bouclier moyen en bois",
       "type": "shield",
-      "img": "icons/svg/shield.svg",
+      "img": "systems/trudvang-chronicles/assets/weapons/bouclier-moyen.webp",
       "system": {
         "description": "Un bouclier équilibré permettant deux actions d'arme par tour. En cas de parade réussie, les dégâts s'appliquent au bouclier.",
         "source": "Guide du maître, p. 76",
