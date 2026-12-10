@@ -1714,7 +1714,9 @@
       },
       "Scene": {
         "WorldMap": "World Map",
-        "Welcome": "Welcome"
+        "Welcome": "Welcome",
+        "WelcomeCall": "Welcome, the Call",
+        "WelcomeArrival": "Welcome, the Arrival"
       },
       "Source": {
         "GMG69": "Game Master's Guide, p. 69",

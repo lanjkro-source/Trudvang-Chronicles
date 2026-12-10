@@ -1714,7 +1714,9 @@
       },
       "Scene": {
         "WorldMap": "Carte du monde",
-        "Welcome": "Accueil"
+        "Welcome": "Accueil",
+        "WelcomeCall": "Accueil, l'appel",
+        "WelcomeArrival": "Accueil, l'arrivée"
       },
       "Source": {
         "GMG69": "Guide du maître, p. 69",

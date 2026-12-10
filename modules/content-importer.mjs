@@ -48,7 +48,7 @@ import {isGradedState} from "./rules/effect-stacking.mjs";
 // TEMPORARY WORLD MIGRATION — version 72 groups existing name tables under
 // Character Creation / Names; the normal starter import recreates their folder assignment.
 // TEMPORARY WORLD MIGRATION — version 73 imports the torch and lantern in existing worlds.
-const CONTENT_VERSION = 77;
+const CONTENT_VERSION = 78;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -1198,8 +1198,11 @@ export async function ensureTraitSituationMacro() {
   }
 }
 
-const DEFAULT_SCENE_BACKGROUND = "systems/trudvang-chronicles/assets/maps/carte.webp";
-const WELCOME_SCENE_BACKGROUND = "systems/trudvang-chronicles/assets/maps/accueil.webp";
+const DEFAULT_SCENE_BACKGROUND = "systems/trudvang-chronicles/assets/maps/rudvang_map.webp";
+const WELCOME_SCENE_LEVELS = [
+  {nameKey: "TRUDVANG.Content.Scene.WelcomeCall", src: "systems/trudvang-chronicles/assets/maps/avantlappel.webp", bottom: 0, top: 4},
+  {nameKey: "TRUDVANG.Content.Scene.WelcomeArrival", src: "systems/trudvang-chronicles/assets/maps/appel.webp", bottom: 4, top: 8}
+];
 
 // `scene.levels` is an embedded collection — numeric indexing (`levels[0]`) and `get(0)`
 // both miss, but mapping it yields the plain data array, the same shape setSceneBackground
@@ -1226,6 +1229,39 @@ function setSceneBackground(scene, src) {
     levels[0].background = {...levels[0].background, src};
   }
   return {levels};
+}
+
+function welcomeSceneLevels(scene) {
+  const existing = scene?.levels.map(level => level.toObject()) ?? [];
+  const levels = WELCOME_SCENE_LEVELS.map((config, index) => {
+    const level = existing[index] ?? {};
+    return {
+      ...level,
+      name: game.i18n.localize(config.nameKey),
+      elevation: {bottom: config.bottom, top: config.top},
+      background: {
+        ...level.background,
+        color: level.background?.color ?? "#999999",
+        src: config.src,
+        tint: level.background?.tint ?? "#ffffff",
+        alphaThreshold: level.background?.alphaThreshold ?? 0.75
+      }
+    };
+  });
+  // Keep any levels added by the GM beyond the two managed starter levels.
+  return [...levels, ...existing.slice(WELCOME_SCENE_LEVELS.length)];
+}
+
+function welcomeSceneNeedsUpdate(scene) {
+  const levels = scene?.levels.map(level => level.toObject()) ?? [];
+  return WELCOME_SCENE_LEVELS.some((config, index) => {
+    const level = levels[index];
+    return !level
+      || level.name !== game.i18n.localize(config.nameKey)
+      || level.background?.src !== config.src
+      || Number(level.elevation?.bottom) !== config.bottom
+      || Number(level.elevation?.top) !== config.top;
+  });
 }
 
 // A starter scene gains its sidebar thumbnail only when someone draws it on the canvas;
@@ -1268,22 +1304,21 @@ async function upsertDefaultScene() {
   return reportScene(created, "World map scene");
 }
 
-async function upsertWelcomeScene() {
+async function upsertWelcomeScene({activate = true} = {}) {
   const name = game.i18n.localize("TRUDVANG.Content.Scene.Welcome");
   const existing = game.scenes.find(scene => scene.getFlag(SYSTEM_ID, "starterId") === "welcome")
     ?? game.scenes.find(scene => !scene.getFlag(SYSTEM_ID, "starterId") && scene.name === name);
   if (existing) {
     const updates = {};
-    let backgroundChanged = false;
-    if (sceneBackgroundSrc(existing) !== WELCOME_SCENE_BACKGROUND) {
-      Object.assign(updates, setSceneBackground(existing, WELCOME_SCENE_BACKGROUND));
-      backgroundChanged = true;
+    const backgroundsChanged = welcomeSceneNeedsUpdate(existing);
+    if (backgroundsChanged) {
+      updates.levels = welcomeSceneLevels(existing);
     }
     if (!existing.navigation) updates.navigation = true;
     if (existing.navOrder !== 0) updates.navOrder = 0;
     if (Object.keys(updates).length) await existing.update(updates);
-    if (backgroundChanged || !existing.thumb) await refreshSceneThumbnail(existing);
-    await existing.activate();
+    if (backgroundsChanged || !existing.thumb) await refreshSceneThumbnail(existing);
+    if (activate) await existing.activate();
     return reportScene(existing, "Welcome scene");
   }
   const [created] = await Scene.createDocuments([{
@@ -1293,10 +1328,10 @@ async function upsertWelcomeScene() {
     navigation: true,
     navOrder: 0,
     grid: {distance: 1, units: "m"},
-    levels: [{name: "Niveau", elevation: {top: 4, bottom: 0}, background: {color: "#999999", src: WELCOME_SCENE_BACKGROUND, tint: "#ffffff", alphaThreshold: 0.75}}],
+    levels: welcomeSceneLevels(),
     flags: {[SYSTEM_ID]: {starterId: "welcome"}}
   }]);
-  await created.activate();
+  if (activate) await created.activate();
   await refreshSceneThumbnail(created);
   return reportScene(created, "Welcome scene");
 }
@@ -1323,8 +1358,8 @@ export async function importStarterContent({force = false} = {}) {
     const importedLocale = String(game.settings.get(SYSTEM_ID, "starterContentLocale") || "");
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
-    // TEMPORARY WORLD MIGRATION — versions 74–76 need only the updated journals (74–75), group and overload template.
-    const partialUpdate = !force && [74, 75, 76].includes(installed) && CONTENT_VERSION === 77 && importedLocale === currentLocale;
+    // TEMPORARY WORLD MIGRATION — versions 74–77 need only the updated journals (74–75), group, overload template and starter scenes.
+    const partialUpdate = !force && [74, 75, 76, 77].includes(installed) && CONTENT_VERSION === 78 && importedLocale === currentLocale;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
     if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
@@ -1352,6 +1387,10 @@ export async function importStarterContent({force = false} = {}) {
         actors: source.actors.filter(actor => actor.type === "group")};
       await upsertBaseItems(newContent, folders, translationsByKey, {prune: false});
       await upsertActors(newContent, folders, translationsByKey);
+      if (game.scenes && globalThis.Scene) {
+        await upsertDefaultScene();
+        await upsertWelcomeScene({activate: false});
+      }
       await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
       return true;
     }

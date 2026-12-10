@@ -2004,6 +2004,8 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 |---|---|---|
 | `TRUDVANG.Content.Scene.WorldMap` | World Map | Carte du monde |
 | `TRUDVANG.Content.Scene.Welcome` | Welcome | Accueil |
+| `TRUDVANG.Content.Scene.WelcomeCall` | Welcome, the Call | Accueil, l'appel |
+| `TRUDVANG.Content.Scene.WelcomeArrival` | Welcome, the Arrival | Accueil, l'arrivée |
 
 ## `TRUDVANG.Content.Source`
 

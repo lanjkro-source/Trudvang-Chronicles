@@ -97,8 +97,8 @@ test("starter scenes are created from distinct data blocks", () => {
   const source = fs.readFileSync(new URL("../modules/content-importer.mjs", import.meta.url), "utf8");
   assert.ok(/src: DEFAULT_SCENE_BACKGROUND[\s\S]{0,200}starterId: "world-map"/.test(source),
     "the world map create data pairs the map background with the map starter id");
-  assert.ok(/src: WELCOME_SCENE_BACKGROUND[\s\S]{0,200}starterId: "welcome"/.test(source),
-    "the welcome create data pairs the welcome background with the welcome starter id");
+  assert.ok(/levels: welcomeSceneLevels\(\)[\s\S]{0,200}starterId: "welcome"/.test(source),
+    "the welcome create data pairs its configured levels with the welcome starter id");
 });
 
 test("every starter folder colour comes from the theme palette instead of a hardcoded hex", () => {

@@ -68,7 +68,7 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75, 76]) test(`version 77 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+for (const previousVersion of [74, 75, 76]) test(`version 78 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
   const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
@@ -116,7 +116,7 @@ for (const previousVersion of [74, 75, 76]) test(`version 77 installs shared con
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),77);
+  assert.equal(settings.get("starterContentVersion"),78);
   assert.equal(actors.length,1);
   assert.equal(actors[0].type,"group");
   const grant=previousVersion === 76 ? actorWrites[0] : actors[0];
