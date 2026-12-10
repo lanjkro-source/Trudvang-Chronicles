@@ -8,7 +8,15 @@ globalThis.foundry = {data: {operators: {ForcedReplacement: class {static create
   applications: {handlebars: {renderTemplate: async () => ""}}};
 globalThis.CONST = {DOCUMENT_OWNERSHIP_LEVELS: {NONE: 0, OWNER: 3}};
 
-const {importStarterContent, rebuildTables} = await import("../modules/content-importer.mjs");
+const {importStarterContent, rebuildTables, starterImage} = await import("../modules/content-importer.mjs");
+
+test("Hunting Bow keeps its official weapon art while Hunting kits use their bag art", () => {
+  const starter = JSON.parse(readFileSync(new URL("../data/starter-content.json", import.meta.url), "utf8"));
+  const bow = starter.items.find(item => item.nameKey === "TRUDVANG.Content.Item.HuntingBow.Name");
+  const kit = starter.items.find(item => item.nameKey === "TRUDVANG.Content.Item.HuntingKitLarge.Name");
+  assert.equal(starterImage(bow), "systems/trudvang-chronicles/assets/weapons/veidi-bogi.webp");
+  assert.equal(starterImage(kit), "icons/containers/bags/pack-leather-strapped-tan.webp");
+});
 
 function runtime(t, {created = []} = {}) {
   const previous = {game: globalThis.game, RollTable: globalThis.RollTable};
@@ -68,7 +76,7 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75, 76]) test(`version 79 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+for (const previousVersion of [74, 75, 76]) test(`version 80 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
   const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
@@ -116,7 +124,7 @@ for (const previousVersion of [74, 75, 76]) test(`version 79 installs shared con
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),79);
+  assert.equal(settings.get("starterContentVersion"),80);
   assert.equal(actors.length,1);
   assert.equal(actors[0].type,"group");
   const grant=previousVersion === 76 ? actorWrites[0] : actors[0];

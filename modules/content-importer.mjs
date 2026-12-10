@@ -49,7 +49,8 @@ import {isGradedState} from "./rules/effect-stacking.mjs";
 // Character Creation / Names; the normal starter import recreates their folder assignment.
 // TEMPORARY WORLD MIGRATION — version 73 imports the torch and lantern in existing worlds.
 // Version 79 refreshes official art on starter weapon/shield copies in existing worlds.
-const CONTENT_VERSION = 79;
+// Version 80 corrects the hunting kit image rule colliding with Hunting Bow.
+const CONTENT_VERSION = 80;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -79,11 +80,13 @@ const PACKAGE_IMAGES = {
   Armament: "icons/containers/bags/case-simple-leather-brown.webp", Craft: "icons/containers/bags/pack-leather-brown.webp", Burglary: "icons/containers/bags/pack-leather-black-brown.webp", Camping: "icons/containers/bags/pack-simple-leather-fur-tan.webp", Hunting: "icons/containers/bags/pack-leather-strapped-tan.webp", Writing: "icons/containers/bags/case-scroll-leather-tan.webp", Music: "icons/containers/bags/pack-engraved-leather-tan.webp", Fishing: "icons/containers/bags/duffel-simple-leather.webp", Healing: "icons/containers/bags/case-embossed-leather-tan.webp"
 };
 
-function starterImage(entry) {
+export function starterImage(entry) {
   const key = entry.nameKey.split(".").at(-2).replace(/Thrown$/, "");
   if (STARTER_IMAGES[key]) return STARTER_IMAGES[key];
-  const packageType = Object.keys(PACKAGE_IMAGES).find(type => key.startsWith(type));
-  if (packageType) return PACKAGE_IMAGES[packageType];
+  if (entry.type === "gear") {
+    const packageType = Object.keys(PACKAGE_IMAGES).find(type => key.startsWith(type));
+    if (packageType) return PACKAGE_IMAGES[packageType];
+  }
   if (entry.type === "armor") return entry.system?.heft <= 3
     ? "icons/equipment/chest/breastplate-collared-leather-brown.webp"
     : entry.system?.heft <= 8
@@ -758,7 +761,8 @@ const LEGACY_EQUIPMENT_IMAGES = new Set([
   "icons/equipment/shield/round-wooden-reinforced-boss-steel.webp",
   "icons/equipment/shield/kite-wooden-boss-steel-red.webp",
   "icons/equipment/shield/buckler-iron-cross-gray.webp",
-  "icons/equipment/shield/heater-steel-gray.webp", "icons/equipment/shield/scutum-steel-worn.webp"
+  "icons/equipment/shield/heater-steel-gray.webp", "icons/equipment/shield/scutum-steel-worn.webp",
+  "icons/containers/bags/pack-leather-strapped-tan.webp"
 ]);
 
 // TEMPORARY WORLD MIGRATION — replace only the generic weapon/shield icons on managed
@@ -1403,8 +1407,8 @@ export async function importStarterContent({force = false} = {}) {
     const importedLocale = String(game.settings.get(SYSTEM_ID, "starterContentLocale") || "");
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
-    // TEMPORARY WORLD MIGRATION — versions 74–78 need only updated journals (74–75), group, overload, starter scenes and weapon art.
-    const partialUpdate = !force && [74, 75, 76, 77, 78].includes(installed) && CONTENT_VERSION === 79 && importedLocale === currentLocale;
+    // TEMPORARY WORLD MIGRATION — versions 74–79 need only updated journals (74–75), group, overload, starter scenes and equipment art.
+    const partialUpdate = !force && [74, 75, 76, 77, 78, 79].includes(installed) && CONTENT_VERSION === 80 && importedLocale === currentLocale;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
     if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
