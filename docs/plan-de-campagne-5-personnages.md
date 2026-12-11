@@ -333,7 +333,7 @@ commanditaire récurrent.
 - **Les quatre étapes** : à chaque étape, les personnages doivent remettre un
   message ou régler une affaire pour Grisebo. L'affaire n'est jamais le cœur du
   scénario ; c'est le prétexte du voyage.
-  1. **Jukahäll → Vretekalt** : livrer la charrette de Kraltjan Bite à Magne.
+  1. **Jukahäll → Vretekalt** : livrer la charrette de Kraltjan à Magne.
      Grisebo achète la cargaison ; les personnages sont sur place.
   2. **Grymslante → Jagersheim** : porter un contrat de dette à Hymir, l'aînée
      de Jagersheim. La malédiction de Bodvar interrompt l'affaire.
@@ -445,7 +445,7 @@ compétence, pistage, combat, soins, négociation. Un groupe équilibré suffit 
 quelqu'un qui sait se battre, quelqu'un qui connaît la nature, quelqu'un qui
 aide par son savoir.
 
-**Synopsis.** Les personnages aident à la moisson chez **Kraltjan Bite**, à
+**Synopsis.** Les personnages aident à la moisson chez **Kraltjan**, à
 **Jukahäll**, et s'apprêtent à partir pour **Grymslante**. Kraltjan leur demande
 de livrer une charrette de marchandises à son cousin **Magne**, à **Vretekalt**,
 à deux jours de marche. En route, ils croisent la hird de Magne, menée par
@@ -483,7 +483,7 @@ et la petite fille est plus maligne que ses ravisseurs.
 
 **PNJ clés.**
 
-- **Kraltjan Bite**, fermier de Jukahäll, cousin de Magne. Pratique, pressé,
+- **Kraltjan**, jarl fermier de Jukahäll, cousin de Magne. Pratique, pressé,
   propriétaire d'esclaves.
 - **Magne**, fermier de Vretekalt, père de douze fils et d'une fille. Brave,
   excessif, prêt à payer cent pièces d'argent.
