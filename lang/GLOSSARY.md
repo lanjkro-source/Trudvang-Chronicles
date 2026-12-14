@@ -1439,6 +1439,7 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Portrait.Remove` | Remove from gallery (without deleting the file) | Retirer de la galerie (sans supprimer le fichier) |
 | `TRUDVANG.Portrait.Save` | Save | Enregistrer |
 | `TRUDVANG.Portrait.ShareMenu` | Share portrait | Partager le portrait |
+| `TRUDVANG.Portrait.ViewMenu` | View portrait | Voir le portrait |
 | `TRUDVANG.Portrait.DialogTitle` | Share the portrait of {actor} | Partager le portrait de {actor} |
 | `TRUDVANG.Portrait.ForceAll` | Force large display for all players | Forcer l'affichage en grand chez tous les joueurs |
 | `TRUDVANG.Portrait.Send` | Share | Partager |

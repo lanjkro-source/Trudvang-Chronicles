@@ -115,6 +115,87 @@ export function openPortraitPopout({ src, title = "", uuid = "" } = {}) {
   return popout;
 }
 
+/** Let players inspect a visible NPC's image from the scene. */
+export function registerTokenPortraitMenu() {
+  let removeMenu;
+  const isVisible = token => token?.isVisible && token.visible !== false && !token.document.hidden;
+
+  Hooks.on("canvasReady", canvas => {
+    removeMenu?.();
+    if (game.user?.isGM) return;
+    const board = canvas.app?.canvas ?? document.getElementById("board");
+    if (!board) return;
+
+    const ContextMenu = foundry.applications.ux.ContextMenu.implementation;
+    const controller = new AbortController();
+    const options = {capture: true, signal: controller.signal};
+    const host = document.createElement("div");
+    host.style.position = "fixed";
+    const anchor = document.createElement("div");
+    anchor.className = "trudvang-token-portrait-anchor";
+    host.append(anchor);
+    document.body.append(host);
+    let press;
+    let menuToken;
+
+    const portraitAt = token => {
+      if (canvas.activeLayer !== canvas.tokens || !isVisible(token) || canvas.tokens.get(token.id) !== token) return null;
+      return token.actor?.type === "npc" ? token.actor.img : null;
+    };
+    const menu = new ContextMenu(host, ".trudvang-token-portrait-anchor", [{
+      label: game.i18n.localize("TRUDVANG.Portrait.ViewMenu"),
+      icon: '<i class="fas fa-image" aria-hidden="true"></i>',
+      onClick: () => openPortraitPopout({
+        src: portraitAt(menuToken),
+        title: game.i18n.localize("TRUDVANG.Portrait.CardTitle")
+      })
+    }], {fixed: true, relative: "cursor", closeOnSelect: true});
+
+    const tokenUnderPointer = event => {
+      const {x, y} = canvas.canvasCoordinatesFromClient({x: event.clientX, y: event.clientY});
+      const contains = token => isVisible(token) && token.bounds.contains(x, y);
+      // Foundry hover uses interaction permissions. Look under the pointer even
+      // when the player has no permission to interact with this token.
+      const hover = canvas.tokens.hover;
+      return contains(hover) ? hover : canvas.tokens.placeables.findLast(contains);
+    };
+    const moved = (event, start) => Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5;
+    board.addEventListener("contextmenu", event => {
+      if (canvas.activeLayer === canvas.tokens && portraitAt(tokenUnderPointer(event))) event.preventDefault();
+    }, options);
+    board.addEventListener("pointerdown", event => {
+      if (event.button !== 2 || canvas.activeLayer !== canvas.tokens) return;
+      const token = tokenUnderPointer(event);
+      press = portraitAt(token) ? {token, id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+    }, options);
+    board.addEventListener("pointermove", event => {
+      if (press?.id === event.pointerId && moved(event, press)) press = null;
+    }, options);
+    const cancelPress = () => { press = null; };
+    board.addEventListener("pointercancel", cancelPress, options);
+    board.addEventListener("pointerleave", cancelPress, options);
+    board.addEventListener("pointerup", event => {
+      if (event.button !== 2 || !press || press.id !== event.pointerId) return;
+      const start = press;
+      press = null;
+      if (moved(event, start) || !portraitAt(start.token)) return;
+      menuToken = start.token;
+      void menu.render(anchor, {event}).catch(error => {
+        console.error("Trudvang Chronicles | Token portrait menu could not be displayed", error);
+      });
+    }, options);
+
+    removeMenu = () => {
+      controller.abort();
+      menuToken = null;
+      void menu.close({animate: false});
+      host.remove();
+      removeMenu = undefined;
+    };
+  });
+  Hooks.on("canvasTearDown", () => removeMenu?.());
+}
+
 /**
  * Post an actor portrait to chat and, when requested by the GM, force the
  * large popout on every connected client. A non-GM `forceAll` request only

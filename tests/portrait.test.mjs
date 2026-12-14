@@ -30,7 +30,7 @@ globalThis.foundry = {applications: {
 }};
 Handlebars.registerHelper("localize", localize);
 globalThis.ChatMessage = {getSpeaker: ({actor}) => ({actor: actor.id}), create: async data => { messages.push(data); return data; }};
-const {manageActorPortraits, showActorPortrait, showActorPortraitDialog, registerPortraitDirectoryHook} = await import("../modules/portrait.mjs");
+const {manageActorPortraits, showActorPortrait, showActorPortraitDialog, registerPortraitDirectoryHook, registerTokenPortraitMenu} = await import("../modules/portrait.mjs");
 const actor = extra => ({id: "actor", uuid: "Actor.actor", name: "Portrait <test>", img: "sheet.webp", isOwner: true,
   system: {portraits: ["sheet.webp", "shared.webp", "third.webp"]},
   updates: [], async update(changes) { this.updates.push(changes); return changes; }, ...extra});
@@ -152,4 +152,78 @@ test("actor directory registration still uses the current construction-time cont
   const entries = []; registration.callback({}, entries);
   assert.equal(entries[0].label, localize("TRUDVANG.Portrait.ShareMenu"));
   assert.equal(typeof entries[0].onClick, "function");
+});
+
+test("player right-click opens a visible unowned NPC's full portrait locally", t => {
+  const hooks = new Map();
+  const previousHooks = globalThis.Hooks;
+  globalThis.Hooks = {on: (name, callback) => hooks.set(name, callback)};
+  t.mock.method(document, "createElement", () => ({style: {}, append() {}, remove() {}}));
+  const board = new EventTarget();
+  const menus = [];
+  document.body = {append() {}};
+  document.getElementById = id => id === "board" ? board : null;
+  foundry.applications.ux = {ContextMenu: {implementation: class {
+    constructor(host, selector, [entry], options) {
+      assert.equal(options.fixed, true);
+      this.entry = entry;
+    }
+    async render(anchor, {event}) {
+      assert.equal(event.type, "pointerup");
+      menus.push(this.entry);
+    }
+    async close() {}
+  }}};
+  game.user.isGM = false;
+  t.after(() => {
+    hooks.get("canvasTearDown")?.();
+    globalThis.Hooks = previousHooks;
+    delete document.body;
+    delete document.getElementById;
+    delete foundry.applications.ux;
+    game.user.isGM = true;
+  });
+
+  const token = {id: "token", document: {hidden: false, texture: {src: "token.webp"}}, isVisible: true,
+    bounds: {contains: (x, y) => x === 20 && y === 30}, actor: actor({type: "npc", isOwner: false})};
+  const tokens = {hover: null, placeables: [token], get: id => id === token.id ? token : undefined};
+  const canvas = {tokens, activeLayer: tokens, canvasCoordinatesFromClient: ({x, y}) => ({x: x * 2, y: y * 2})};
+  const pointer = (type, {x = 10, y = 15, button = 2} = {}) => {
+    const event = Object.assign(new Event(type, {cancelable: true}), {button, pointerId: 1, clientX: x, clientY: y});
+    return board.dispatchEvent(event);
+  };
+  const rightClick = () => { pointer("pointerdown"); pointer("pointerup"); };
+
+  registerTokenPortraitMenu();
+  hooks.get("canvasReady")(canvas);
+  assert.equal(pointer("contextmenu"), false);
+  assert.equal(pointer("contextmenu", {x: 25}), true);
+  pointer("pointerdown", {button: 0}); pointer("pointerup", {button: 0});
+  pointer("pointerdown"); pointer("pointermove", {x: 50}); pointer("pointerup");
+  pointer("pointerdown"); pointer("pointercancel"); pointer("pointerup");
+  token.document.hidden = true;
+  rightClick();
+  token.document.hidden = false;
+  token.isVisible = false;
+  rightClick();
+  token.isVisible = true;
+  token.actor.type = "character";
+  rightClick();
+  token.actor.type = "npc";
+  assert.equal(menus.length, 0);
+
+  rightClick();
+  assert.equal(menus.length, 1);
+  assert.equal(menus[0].label, "Voir le portrait");
+  const before = [messages.length, sockets.length, popouts.length];
+  menus[0].onClick();
+  assert.deepEqual(popouts.at(-1), {src: "sheet.webp", uuid: "", window: {title: "Portrait"}});
+  token.isVisible = false;
+  menus[0].onClick();
+  assert.deepEqual([messages.length, sockets.length, popouts.length], [before[0], before[1], before[2] + 1]);
+
+  hooks.get("canvasTearDown")();
+  token.isVisible = true;
+  rightClick();
+  assert.equal(menus.length, 1);
 });

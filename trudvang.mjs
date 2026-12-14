@@ -21,7 +21,7 @@ import {executeConsequences,createConsequenceEffect,announceConsequences} from "
 import {requestEnvironmentRoll} from "./modules/environment-request.mjs";
 import { registerChatListeners } from "./modules/chat.mjs";
 import { registerCombatDockSupport } from "./modules/combat-dock.mjs";
-import { registerPortraitDirectoryHook, registerPortraitSocket } from "./modules/portrait.mjs";
+import { registerPortraitDirectoryHook, registerPortraitSocket, registerTokenPortraitMenu } from "./modules/portrait.mjs";
 import {registerCompendiumIcons} from "./modules/compendium-capacity-icons.mjs";
 import { ACTOR_DATA_MODELS, ITEM_DATA_MODELS } from "./modules/data-models.mjs";
 import { configureEffects, registerEffectHooks } from "./modules/effects.mjs";
@@ -74,6 +74,7 @@ Hooks.once("init", () => {
   // ready), so this must be registered at init — a ready-time Hooks.on would
   // never fire. Socket setup stays in ready (needs game.socket).
   registerPortraitDirectoryHook();
+  registerTokenPortraitMenu();
   registerShareContextMenus();
   registerCombatDockSupport();
   registerExtractStageDirectoryIcon();
