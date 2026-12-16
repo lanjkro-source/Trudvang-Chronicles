@@ -56,6 +56,7 @@ import {consumeInventoryItem, isConsumable} from "../consumables.mjs";
 import {consumablePolicy} from "../rules/consumable-effects.mjs";
 
 import {applyRandomTokenName} from "../token-names.mjs";
+import {tokenPrototypeDefaults} from "../token-prototype-defaults.mjs";
 
 const BaseActor = foundry.documents.Actor;
 const effectApplicationJobs = new WeakMap();
@@ -92,22 +93,9 @@ export class TrudvangActor extends BaseActor {
     const allowed = await super._preCreate(data, options, user);
     if (allowed === false) return false;
     if (this.type === "character") {
-      this.updateSource({
-        "prototypeToken.actorLink": true,
-        "prototypeToken.disposition": CONST.TOKEN_DISPOSITIONS.FRIENDLY,
-        "prototypeToken.lockRotation": true,
-        "prototypeToken.displayName": CONST.TOKEN_DISPLAY_MODES.HOVER,
-        "prototypeToken.displayBars": CONST.TOKEN_DISPLAY_MODES.CONTROL,
-        "prototypeToken.bar1.attribute": "resources.body",
-        "prototypeToken.bar2.attribute": "resources.combat",
-        "prototypeToken.turnMarker.mode": CONST.TOKEN_TURN_MARKER_MODES.CUSTOM,
-        "prototypeToken.turnMarker.disposition": true,
-        "prototypeToken.sight.enabled": true,
-        "prototypeToken.sight.range": 0,
-        "prototypeToken.sight.visionMode": "basic",
-        "prototypeToken.detectionModes.lightPerception.enabled": true,
-        "prototypeToken.detectionModes.lightPerception.range": null
-      });
+      this.updateSource({prototypeToken: tokenPrototypeDefaults({
+        actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY
+      })});
       return;
     }
     if (this.type === "group") this.updateSource({"prototypeToken.actorLink": true});
@@ -128,10 +116,10 @@ export class TrudvangActor extends BaseActor {
   async getTokenDocument(data = {}, options = {}) {
     const dimensions = this.type === "npc" ? creatureTokenDimensions(this.system.details?.size) : null;
     // Explicit dimensions supplied by a caller take precedence over auto-sizing.
-    // Unlinked NPC tokens inherit the model's embedded inventory; Foundry's
-    // ActorDelta stores each token's subsequent item edits independently.
-    // Explicit linking and any per-token delta supplied by a caller are respected.
-    const token = await super.getTokenDocument(this.type === "npc" ? {actorLink: false, ...dimensions, ...data} : data, options);
+    // Foundry's ActorDelta stores each unlinked NPC token's edits independently.
+    const token = await super.getTokenDocument(this.type === "npc"
+      ? {actorLink: this.prototypeToken?.actorLink ?? false, ...dimensions, ...data}
+      : data, options);
     return applyRandomTokenName(this, token, data, options.parent);
   }
 

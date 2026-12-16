@@ -1,8 +1,7 @@
 import {jornDarknessPenalty} from "./rules/jorn-darkness.mjs";
-import {actorSenses,grantsPerfectSight,grantsTrueSight,hasPerfectSight} from "./rules/senses.mjs";
+import {actorSenses,grantsPerfectSight,grantsTrueSight,hasPerfectSight,NIGHT_VISION_MODE} from "./rules/senses.mjs";
 
 const scope = "trudvang-chronicles";
-const nightVisionMode = "trudvangNightVision";
 const lightDocument = object => object?.document ?? object;
 const darknessLight = object => lightDocument(object)?.flags?.[scope]?.spellZoneLight?.darkness;
 const isNegativeLight = object => {
@@ -26,8 +25,8 @@ export function registerJornDarknessCanvas() {
   if (!canvasConfig?.darknessSourceClass || !canvasConfig.polygonBackends?.sight) return;
   const visionModes = canvasConfig.visionModes;
   if (visionModes?.darkvision) {
-    visionModes[nightVisionMode] = visionModes.darkvision.clone({
-      id:nightVisionMode, label:"TRUDVANG.Senses.Types.night", tokenConfig:false,
+    visionModes[NIGHT_VISION_MODE] = visionModes.darkvision.clone({
+      id:NIGHT_VISION_MODE, label:"TRUDVANG.Senses.Types.night", tokenConfig:true,
       canvas:{uniforms:{exposure:-0.24}}
     });
   }
@@ -69,8 +68,8 @@ export function registerJornDarknessCanvas() {
           }
         });
         try {
-          if (configuredMode === "darkvision" && visionModes?.[nightVisionMode] && usesNightVision(observer)) {
-            data.visionMode = nightVisionMode;
+          if (configuredMode === "darkvision" && visionModes?.[NIGHT_VISION_MODE] && usesNightVision(observer)) {
+            data.visionMode = NIGHT_VISION_MODE;
           }
           return super._updateVisionMode();
         } finally {

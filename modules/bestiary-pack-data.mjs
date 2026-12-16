@@ -3,6 +3,8 @@ import {CREATURE_ABILITY_ENTRIES} from "./creature-ability-data.mjs";
 import {BESTIARY_ENTRIES} from "./bestiary-catalog-data.mjs";
 import {TABLET_BY_ID, powerItemData, tabletItemData} from "./tablet-catalog.mjs";
 import {creatureMagicTraits, magicCapacities} from "./rules/magic-capacity.mjs";
+import {intrinsicSenses, sensoryVision} from "./rules/senses.mjs";
+import {tokenPrototypeDefaults} from "./token-prototype-defaults.mjs";
 
 // Pure builders: the same stable identities survive a later move to a content module.
 export const BESTIARY_PACKS = [
@@ -68,6 +70,11 @@ export function buildBestiaryPackDocuments({code, localize, format, isFrench, st
     actor.system.details.source.page = entry.pages[code];
     actor.system.tags = (actor.system.tags ?? []).map(tag => localize(tag));
     actor.items.push(...entry.featIds.map(id => creatureAbilityItemData(abilities.get(id), {code, localize, strict})));
+    actor.prototypeToken = {
+      ...actor.prototypeToken,
+      ...tokenPrototypeDefaults({actorLink: false, disposition: -1, vision: sensoryVision(intrinsicSenses(actor))}),
+      prependAdjective: true
+    };
     for (const {id, level} of entry.tablets) {
       const tablet = TABLET_BY_ID.get(id);
       if (!tablet) throw new Error(`Unknown tablet ${id} for creature ${entry.id}`);

@@ -317,16 +317,15 @@ test("NPC creation initializes its prototype dimensions and generated tokens fol
   assert.deepEqual(updates, [{"prototypeToken.actorLink": false, "prototypeToken.width": 4, "prototypeToken.height": 4}], "generating a token never rewrites the actor or existing scene tokens");
   const delta = {items: [{_id: "axe", system: {quantity: 2}}]};
   assert.deepEqual((await npc.getTokenDocument({actorLink: true, delta})).data, {actorLink: true, width: 1, height: 1, delta}, "explicit linking and per-token inventory overrides remain available");
+  npc.prototypeToken = {actorLink: true};
+  assert.equal((await npc.getTokenDocument()).data.actorLink, true);
+  assert.equal((await npc.getTokenDocument({actorLink: false})).data.actorLink, false);
 });
 
 test("PC tokens receive prototype defaults without NPC sizing, and cancelled creations are untouched", async t => {
   const previous = globalThis.CONST;
   t.after(() => { globalThis.CONST = previous; });
-  globalThis.CONST = {
-    TOKEN_DISPOSITIONS: {FRIENDLY: 1},
-    TOKEN_DISPLAY_MODES: {HOVER: 30, CONTROL: 10},
-    TOKEN_TURN_MARKER_MODES: {CUSTOM: 2}
-  };
+  globalThis.CONST = {TOKEN_DISPOSITIONS: {FRIENDLY: 1}};
   const instance = actor();
   const updates = [];
   instance.updateSource = data => updates.push(data);

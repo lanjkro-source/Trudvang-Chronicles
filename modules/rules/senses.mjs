@@ -4,6 +4,7 @@ const scope = "trudvang-chronicles";
 const transformation = effect => effect?.flags?.[scope]?.transformation;
 const weakenedSight = "vitner-body-vitner:vision-blindness:4#affaibli";
 const seeInvisibility = "detectionModes.seeInvisibility";
+export const NIGHT_VISION_MODE = "trudvangNightVision";
 export const grantsTrueSight = effect => trueSightPowers.has(transformation(effect)?.sourceId);
 export const grantsPerfectSight = effect => perfectSightPowers.has(transformation(effect)?.sourceId);
 
@@ -64,7 +65,8 @@ export function sensoryVision(senses){
  if (!rows.length) return null;
  const longest = entries => entries.some(sense=>sense.range===null) ? null : Math.max(...entries.map(sense=>sense.range));
  const trueSight = rows.filter(sense => sense.type === "true");
- return {mode:"darkvision",range:longest(rows),...(trueSight.length ? {invisibilityRange:longest(trueSight)} : {})};
+ const mode = rows.every(sense => sense.type === "night") ? NIGHT_VISION_MODE : "darkvision";
+ return {mode,range:longest(rows),...(trueSight.length ? {invisibilityRange:longest(trueSight)} : {})};
 }
 export function sensoryRows(actor,{localize=key=>key}={}){
  const profile=actor.transformationProfile?.sensory??sensoryProfile(actor);
@@ -103,7 +105,7 @@ export function tokenVisionUpdate(token,vision){
   const sceneRange=meters=>meters===null ? null : Math.round((meters*scale+Number.EPSILON)*100)/100;
   const range=sceneRange(vision.range);
   const unlimited=Math.hypot(scene?.dimensions?.width??scene?.width??0,scene?.dimensions?.height??scene?.height??0)/(scene?.grid?.size||1)*(scene?.grid?.distance||1);
-  const desired={"sight.enabled":true,"sight.visionMode":"darkvision","sight.range":range??Math.max(unlimited,Number(saved?.before?.["sight.range"]??token.sight?.range)||0),
+  const desired={"sight.enabled":true,"sight.visionMode":vision.mode,"sight.range":range??Math.max(unlimited,Number(saved?.before?.["sight.range"]??token.sight?.range)||0),
    ...Object.fromEntries(Object.entries(globalThis.CONFIG?.Canvas?.visionModes?.darkvision?.vision?.defaults??{saturation:-1,attenuation:0}).map(([k,v])=>[`sight.${k}`,v])),
    "detectionModes.darkvision.enabled":true,"detectionModes.darkvision.range":range};
   const before=typeof saved?.before==="object"?{...saved.before}:saved?{"sight.visionMode":saved.before}:{};

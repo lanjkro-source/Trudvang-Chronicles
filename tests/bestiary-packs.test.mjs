@@ -43,6 +43,15 @@ test("each bestiary actor has valid folders, embedded identities, independent to
     assert.ok(folders.some(folder => folder._id === actor.folder));
     assert.equal(actor.effects.length, 0, "capacities belong to Items, not ActiveEffect");
     assert.equal(actor.prototypeToken.actorLink, false);
+    assert.equal(actor.prototypeToken.disposition, -1);
+    assert.equal(actor.prototypeToken.prependAdjective, true);
+    assert.equal(actor.prototypeToken.lockRotation, true);
+    assert.equal(actor.prototypeToken.displayName, 30);
+    assert.equal(actor.prototypeToken.displayBars, 10);
+    assert.equal(actor.prototypeToken.bar1.attribute, "resources.body");
+    assert.equal(actor.prototypeToken.bar2.attribute, "resources.combat");
+    assert.deepEqual(actor.prototypeToken.turnMarker, {mode: 2, disposition: true});
+    assert.deepEqual(actor.prototypeToken.detectionModes.lightPerception, {enabled: true, range: null});
     const troll = BESTIARY_ENTRIES.find(entry => entry.id === actor._id).family === "troll";
     assert.equal(actor.prototypeToken.flags?.["trudvang-chronicles"]?.randomName, troll ? true : undefined);
     const dimensions = creatureTokenDimensions(actor.system.details.size);
@@ -77,6 +86,7 @@ test("Bestiary assets contain the current portraits, without obsolete copies or 
 test("bilingual creatures use identical FR-authoritative mechanics, CP capacities and health ranges", () => {
   for (const [index, fr] of packs.fr.actors.entries()) {
     const en = packs.en.actors[index];
+    assert.deepEqual(en.prototypeToken, fr.prototypeToken, fr.name);
     assert.deepEqual(en.system.traits, fr.system.traits, fr.name);
     assert.deepEqual(en.system.skills, fr.system.skills, fr.name);
     assert.equal(en.system.details.bodyMin, fr.system.details.bodyMin);

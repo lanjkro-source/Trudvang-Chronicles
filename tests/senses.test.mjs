@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import Handlebars from "handlebars";
-import {normalizeSense,intrinsicSenses,sensoryProfile,sensoryVision,sensoryText,tokenVisionUpdate} from "../modules/rules/senses.mjs";
+import {normalizeSense,intrinsicSenses,sensoryProfile,sensoryVision,sensoryText,tokenVisionUpdate,NIGHT_VISION_MODE} from "../modules/rules/senses.mjs";
 import {ignoresSpellFog} from "../modules/rules/weather-wards.mjs";
 import {BESTIARY_ENTRIES} from "../modules/bestiary-catalog-data.mjs";
 import {buildBestiaryPackDocuments} from "../modules/bestiary-pack-data.mjs";
@@ -29,6 +29,7 @@ test("sensory profiles default to normal vision and transfer all senses without 
  const profile=sensoryProfile(a,[{name:"Dragon",rules:{sensesReplace:true,senses:form}}]);
  assert.equal(profile.length,2);assert.equal(profile[1].label,"Vision thermique");assert.deepEqual(a,before);
  assert.deepEqual(sensoryVision(profile),{mode:"darkvision",range:300});
+ assert.deepEqual(sensoryVision([sense("night",60)]),{mode:NIGHT_VISION_MODE,range:60});
  assert.equal(sensoryVision([sense("other",300,"Vision thermique")]),null);
  assert.deepEqual(sensoryVision([sense("night",60),sense("dark")]),{mode:"darkvision",range:null});
  assert.equal(sensoryVision([{...sense("night",60),enabled:false}]),null);
@@ -77,6 +78,16 @@ test("every bilingual bestiary profile has localized sensory data with the book'
   assert.ok(actors.every(a=>a.system.senses.every(s=>s.label&&!s.label.startsWith("TRUDVANG."))));
   assert.ok(actors.some(a=>a.system.senses.some(s=>s.type==="dark"&&s.range===60)));
   assert.ok(actors.some(a=>a.system.senses.some(s=>s.type==="dark"&&s.range===300)));
+  const night = actors.find(a=>a.system.senses.some(s=>s.type==="night") && !a.system.senses.some(s=>s.type==="dark"));
+  assert.equal(night.prototypeToken.sight.visionMode,NIGHT_VISION_MODE);
+  assert.equal(night.prototypeToken.sight.enabled,true);
+  assert.deepEqual(night.prototypeToken.detectionModes.darkvision,{enabled:true,range:null});
+  const limited = actors.find(a=>a.system.senses.some(s=>s.type==="dark"&&s.range===60));
+  assert.equal(limited.prototypeToken.sight.visionMode,"darkvision");
+  assert.equal(limited.prototypeToken.sight.range,60);
+  assert.deepEqual(limited.prototypeToken.detectionModes.darkvision,{enabled:true,range:60});
+  const ordinary = actors.find(a=>a.system.senses.every(s=>s.type==="normal"));
+  assert.deepEqual(ordinary.prototypeToken.sight,{enabled:true,range:0,visionMode:"basic"});
  }
 });
 

@@ -42,6 +42,15 @@ for (const language of ["fr","en"]) test(`all fourteen profiles resolve in ${lan
     assert.equal(actor.system.details.move[0].max,`${profile.move} m`);
     assert.equal(actor.folder,"npcs");
     assert.equal(actor.prototypeToken.actorLink,false);
+    assert.equal(actor.prototypeToken.disposition,0);
+    assert.equal(actor.prototypeToken.lockRotation,true);
+    assert.equal(actor.prototypeToken.displayName,30);
+    assert.equal(actor.prototypeToken.displayBars,10);
+    assert.equal(actor.prototypeToken.bar1.attribute,"resources.body");
+    assert.equal(actor.prototypeToken.bar2.attribute,"resources.combat");
+    assert.deepEqual(actor.prototypeToken.turnMarker,{mode:2,disposition:true});
+    assert.deepEqual(actor.prototypeToken.sight,{enabled:true,range:0,visionMode:"basic"});
+    assert.deepEqual(actor.prototypeToken.detectionModes.lightPerception,{enabled:true,range:null});
     assert.equal(actor.prototypeToken.flags[scope].randomName,true);
     const byId = new Map(actor.items.map(item=>[item._id,item]));
     for (const action of actor.system.attacks.flat()) assert.equal(byId.get(action.itemId)?.name,action.attack);

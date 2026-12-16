@@ -16,7 +16,33 @@
     "height": 0.5,
     "texture": {
       "src": "systems/trudvang-chronicles/assets/bestiary/TCZWLv0v1w2x3y4z.jpg"
-    }
+    },
+    "disposition": -1,
+    "lockRotation": true,
+    "displayName": 30,
+    "displayBars": 10,
+    "bar1": {
+      "attribute": "resources.body"
+    },
+    "bar2": {
+      "attribute": "resources.combat"
+    },
+    "turnMarker": {
+      "mode": 2,
+      "disposition": true
+    },
+    "sight": {
+      "enabled": true,
+      "range": 0,
+      "visionMode": "basic"
+    },
+    "detectionModes": {
+      "lightPerception": {
+        "enabled": true,
+        "range": null
+      }
+    },
+    "prependAdjective": true
   },
   "system": {
     "portraits": [
