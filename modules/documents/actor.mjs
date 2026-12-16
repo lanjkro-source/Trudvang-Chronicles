@@ -91,6 +91,25 @@ export class TrudvangActor extends BaseActor {
   async _preCreate(data, options, user) {
     const allowed = await super._preCreate(data, options, user);
     if (allowed === false) return false;
+    if (this.type === "character") {
+      this.updateSource({
+        "prototypeToken.actorLink": true,
+        "prototypeToken.disposition": CONST.TOKEN_DISPOSITIONS.FRIENDLY,
+        "prototypeToken.lockRotation": true,
+        "prototypeToken.displayName": CONST.TOKEN_DISPLAY_MODES.HOVER,
+        "prototypeToken.displayBars": CONST.TOKEN_DISPLAY_MODES.CONTROL,
+        "prototypeToken.bar1.attribute": "resources.body",
+        "prototypeToken.bar2.attribute": "resources.combat",
+        "prototypeToken.turnMarker.mode": CONST.TOKEN_TURN_MARKER_MODES.CUSTOM,
+        "prototypeToken.turnMarker.disposition": true,
+        "prototypeToken.sight.enabled": true,
+        "prototypeToken.sight.range": 0,
+        "prototypeToken.sight.visionMode": "basic",
+        "prototypeToken.detectionModes.lightPerception.enabled": true,
+        "prototypeToken.detectionModes.lightPerception.range": null
+      });
+      return;
+    }
     if (this.type === "group") this.updateSource({"prototypeToken.actorLink": true});
     if (this.type !== "npc") return;
     const dimensions = creatureTokenDimensions(this.system.details?.size);

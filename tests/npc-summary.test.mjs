@@ -319,13 +319,29 @@ test("NPC creation initializes its prototype dimensions and generated tokens fol
   assert.deepEqual((await npc.getTokenDocument({actorLink: true, delta})).data, {actorLink: true, width: 1, height: 1, delta}, "explicit linking and per-token inventory overrides remain available");
 });
 
-test("token auto-sizing leaves PCs, unknown sizes and cancelled actor creations alone", async () => {
+test("PC tokens receive prototype defaults without NPC sizing, and cancelled creations are untouched", async t => {
+  const previous = globalThis.CONST;
+  t.after(() => { globalThis.CONST = previous; });
+  globalThis.CONST = {
+    TOKEN_DISPOSITIONS: {FRIENDLY: 1},
+    TOKEN_DISPLAY_MODES: {HOVER: 30, CONTROL: 10},
+    TOKEN_TURN_MARKER_MODES: {CUSTOM: 2}
+  };
   const instance = actor();
   const updates = [];
   instance.updateSource = data => updates.push(data);
   instance.system.details.size = "3t";
   instance.type = "character";
   await instance._preCreate({}, {}, {});
+  assert.deepEqual(foundry.utils.expandObject(updates.shift()), {
+    prototypeToken: {
+      actorLink: true, disposition: 1, lockRotation: true, displayName: 30, displayBars: 10,
+      bar1: {attribute: "resources.body"}, bar2: {attribute: "resources.combat"},
+      turnMarker: {mode: 2, disposition: true},
+      sight: {enabled: true, range: 0, visionMode: "basic"},
+      detectionModes: {lightPerception: {enabled: true, range: null}}
+    }
+  });
   assert.deepEqual((await instance.getTokenDocument({x: 12})).data, {x: 12});
   instance.type = "npc"; instance.system.details.size = "unknown";
   await instance._preCreate({}, {}, {});
