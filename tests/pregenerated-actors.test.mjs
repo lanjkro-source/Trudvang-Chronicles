@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import test from "node:test";
 import {PREGENERATED_ACTORS} from "../modules/pregenerated-actor-data.mjs";
 import {installPregeneratedActors, pregeneratedActorPayload} from "../modules/pregenerated-actors.mjs";
@@ -42,6 +42,9 @@ for (const language of ["fr","en"]) test(`all fourteen profiles resolve in ${lan
     assert.equal(actor.system.details.move[0].max,`${profile.move} m`);
     assert.equal(actor.folder,"npcs");
     assert.equal(actor.prototypeToken.actorLink,false);
+    const artwork = actor.prototypeToken.texture.src;
+    assert.match(artwork, /^systems\/trudvang-chronicles\/assets\/tokens\/pregen\/.+\.webp$/);
+    assert.ok(existsSync(new URL(`../${artwork.replace("systems/trudvang-chronicles/", "")}`, import.meta.url)));
     assert.equal(actor.prototypeToken.disposition,0);
     assert.equal(actor.prototypeToken.lockRotation,true);
     assert.equal(actor.prototypeToken.displayName,30);

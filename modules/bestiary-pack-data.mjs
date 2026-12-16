@@ -5,6 +5,7 @@ import {TABLET_BY_ID, powerItemData, tabletItemData} from "./tablet-catalog.mjs"
 import {creatureMagicTraits, magicCapacities} from "./rules/magic-capacity.mjs";
 import {intrinsicSenses, sensoryVision} from "./rules/senses.mjs";
 import {tokenPrototypeDefaults} from "./token-prototype-defaults.mjs";
+import {bestiaryTokenArt} from "./npc-token-art.mjs";
 
 // Pure builders: the same stable identities survive a later move to a content module.
 export const BESTIARY_PACKS = [
@@ -73,6 +74,7 @@ export function buildBestiaryPackDocuments({code, localize, format, isFrench, st
     actor.prototypeToken = {
       ...actor.prototypeToken,
       ...tokenPrototypeDefaults({actorLink: false, disposition: -1, vision: sensoryVision(intrinsicSenses(actor))}),
+      texture: {...actor.prototypeToken.texture, src: bestiaryTokenArt(entry.id)},
       prependAdjective: true
     };
     for (const {id, level} of entry.tablets) {

@@ -306,7 +306,9 @@ test("NPC creation initializes its prototype dimensions and generated tokens fol
   const updates = [];
   npc.updateSource = data => updates.push(data);
   await npc._preCreate({}, {}, {id: "gm"});
-  assert.deepEqual(updates, [{"prototypeToken.actorLink": false, "prototypeToken.width": 4, "prototypeToken.height": 4}]);
+  const defaults = {"prototypeToken.actorLink": false, "prototypeToken.texture.src": "systems/trudvang-chronicles/assets/tokens/npc.webp",
+    "prototypeToken.width": 4, "prototypeToken.height": 4};
+  assert.deepEqual(updates, [defaults]);
   const options = {parent: {id: "isolated-scene"}};
   const data = {x: 20, y: 40, actorLink: false, texture: {src: "token.webp"}};
   assert.deepEqual(await npc.getTokenDocument(data, options), {data: {...data, width: 4, height: 4}, options});
@@ -314,12 +316,14 @@ test("NPC creation initializes its prototype dimensions and generated tokens fol
   npc.system.details.size = "1/2";
   assert.deepEqual((await npc.getTokenDocument()).data, {actorLink: false, width: 1, height: 1});
   assert.deepEqual((await npc.getTokenDocument({width: 2, height: 1})).data, {actorLink: false, width: 2, height: 1}, "explicit sizing overrides the automatic default");
-  assert.deepEqual(updates, [{"prototypeToken.actorLink": false, "prototypeToken.width": 4, "prototypeToken.height": 4}], "generating a token never rewrites the actor or existing scene tokens");
+  assert.deepEqual(updates, [defaults], "generating a token never rewrites the actor or existing scene tokens");
   const delta = {items: [{_id: "axe", system: {quantity: 2}}]};
   assert.deepEqual((await npc.getTokenDocument({actorLink: true, delta})).data, {actorLink: true, width: 1, height: 1, delta}, "explicit linking and per-token inventory overrides remain available");
   npc.prototypeToken = {actorLink: true};
   assert.equal((await npc.getTokenDocument()).data.actorLink, true);
   assert.equal((await npc.getTokenDocument({actorLink: false})).data.actorLink, false);
+  await npc._preCreate({prototypeToken: {texture: {src: "portrait-personnalise.webp"}}}, {}, {});
+  assert.equal(updates.at(-1)["prototypeToken.texture.src"], undefined);
 });
 
 test("PC tokens receive prototype defaults without NPC sizing, and cancelled creations are untouched", async t => {
@@ -347,7 +351,7 @@ test("PC tokens receive prototype defaults without NPC sizing, and cancelled cre
   assert.deepEqual((await instance.getTokenDocument({width: 2})).data, {actorLink: false, width: 2});
   instance.system.details.size = "10+"; instance.creationAllowed = false;
   assert.equal(await instance._preCreate({}, {}, {}), false);
-  assert.deepEqual(updates, [{"prototypeToken.actorLink": false}]);
+  assert.deepEqual(updates, [{"prototypeToken.actorLink": false, "prototypeToken.texture.src": "systems/trudvang-chronicles/assets/tokens/npc.webp"}]);
 });
 
 test("the NPC schema preserves intrinsic traits and prepares current traits before effects", () => {

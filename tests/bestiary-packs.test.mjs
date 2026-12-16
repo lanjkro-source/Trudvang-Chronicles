@@ -43,6 +43,8 @@ test("each bestiary actor has valid folders, embedded identities, independent to
     assert.ok(folders.some(folder => folder._id === actor.folder));
     assert.equal(actor.effects.length, 0, "capacities belong to Items, not ActiveEffect");
     assert.equal(actor.prototypeToken.actorLink, false);
+    assert.equal(actor.prototypeToken.texture.src, `systems/trudvang-chronicles/assets/tokens/bestiary/${actor._id}.webp`);
+    assert.ok(existsSync(new URL(`../assets/tokens/bestiary/${actor._id}.webp`, import.meta.url)));
     assert.equal(actor.prototypeToken.disposition, -1);
     assert.equal(actor.prototypeToken.prependAdjective, true);
     assert.equal(actor.prototypeToken.lockRotation, true);

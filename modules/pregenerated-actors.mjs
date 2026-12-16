@@ -4,6 +4,7 @@ import {powerItemData, TABLET_BY_ID, tabletItemData} from "./tablet-catalog.mjs"
 import {resolveArmorProfile} from "./rules/equipment-resolver.mjs";
 import {CUSTOM_SPECIALTY_PREFIX} from "./rules/custom-specialties.mjs";
 import {tokenPrototypeDefaults} from "./token-prototype-defaults.mjs";
+import {pregeneratedTokenArt} from "./npc-token-art.mjs";
 
 const scope = "trudvang-chronicles";
 const labelRoot = "TRUDVANG.Content.Pregenerated";
@@ -84,7 +85,8 @@ export function pregeneratedActorPayload(profile, sourceItems, {localize, format
   return {
     name, type:"npc", img:"icons/svg/mystery-man.svg", folder, ownership:{default:0},
     flags:{[scope]:{starterId:`pregen-${profile.id}`, inventoryInitialized:true}},
-    prototypeToken:{...tokenPrototypeDefaults({actorLink:false, disposition:0}), name, flags:{[scope]:{randomName:true}}},
+    prototypeToken:{...tokenPrototypeDefaults({actorLink:false, disposition:0}), name,
+      texture:{src:pregeneratedTokenArt(profile)}, flags:{[scope]:{randomName:true}}},
     items:[...learned, ...gear.values(), ...magicItems],
     system:{
       details:{race, culture:profile.culture, religion:profile.religion, age:String(profile.age),

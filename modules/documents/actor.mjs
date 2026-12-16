@@ -57,6 +57,7 @@ import {consumablePolicy} from "../rules/consumable-effects.mjs";
 
 import {applyRandomTokenName} from "../token-names.mjs";
 import {tokenPrototypeDefaults} from "../token-prototype-defaults.mjs";
+import {DEFAULT_NPC_TOKEN} from "../npc-token-art.mjs";
 
 const BaseActor = foundry.documents.Actor;
 const effectApplicationJobs = new WeakMap();
@@ -101,7 +102,10 @@ export class TrudvangActor extends BaseActor {
     if (this.type === "group") this.updateSource({"prototypeToken.actorLink": true});
     if (this.type !== "npc") return;
     const dimensions = creatureTokenDimensions(this.system.details?.size);
+    const defaultArtwork = [data.img, data.prototypeToken?.texture?.src]
+      .every(path => !path || path === "icons/svg/mystery-man.svg");
     this.updateSource({"prototypeToken.actorLink": data.prototypeToken?.actorLink ?? false,
+      ...(defaultArtwork ? {"prototypeToken.texture.src": DEFAULT_NPC_TOKEN} : {}),
       ...(dimensions ? {"prototypeToken.width": dimensions.width, "prototypeToken.height": dimensions.height} : {})});
   }
 
