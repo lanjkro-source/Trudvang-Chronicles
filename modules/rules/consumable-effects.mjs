@@ -7,6 +7,7 @@ const tick=(interval,operation,formula)=>({interval,operations:[{operation,formu
 const row=(changes=[],extra={})=>({changes,...extra});
 export const EXTRACT_EFFECTS={
  Argmurkla:{seconds:"1d6",scale:5,stages:[row([roll("attack",1)]),row([change("effective.traits.strength",1,"upgrade"),roll("attack",1),roll("parry",-1)]),row([change("effective.traits.strength",2,"upgrade"),roll("attack",1),roll("parry",-1)]),row([change("effective.traits.strength",4,"upgrade"),roll("attack",2),roll("parry",-2)])]},
+ Draugvatten:{seconds:7200,stages:[1,2,4].map((notice,degree)=>row(degree ? [change("effective.traits.psyche",degree,"upgrade"),change("effective.traits.intelligence",degree,"upgrade")] : [], {policy:{notice}})).concat(row([],{policy:{forbidActions:true}}))},
  DragonBlood:{seconds:86400,stages:[2,4,8,12].map(n=>row([change("modifiers.protection",n)]))},
  FrostboarFat:{seconds:7200,stages:[row([],{policy:{temperature:[-20,30]}}),row([],{policy:{temperature:[-40,50],magicalTemperature:true}}),row([],{policy:{temperature:[-40,50],magicalTemperature:true,damageFactors:{fire:.75,cold:.75}}}),row([],{policy:{temperature:[-40,50],magicalTemperature:true,damageFactors:{fire:.5,cold:.5}}})]},
  Gaveblom:{seconds:28800,stages:[28800,14400,7200,3600].map(interval=>row([],{periodic:[tick(interval,"heal","1d3")]}))},
@@ -40,6 +41,7 @@ export function consumablePolicy(actor){
   for(const [kind,factor] of Object.entries(p.damageFactors??{}))result.damageFactors[kind]=Math.min(result.damageFactors[kind]??1,factor);
   if(p.fearFactor!==undefined)result.fearFactor=Math.min(result.fearFactor??1,p.fearFactor);
   if(p.sleepHours!==undefined)result.sleepHours=Math.min(result.sleepHours??8,p.sleepHours);
+  if(p.forbidActions)result.forbidActions=true;
   if(p.ignoreFatigue)result.ignoreFatigue=true;
   if(p.temperature)result.temperature=result.temperature?[Math.min(result.temperature[0],p.temperature[0]),Math.max(result.temperature[1],p.temperature[1])]:p.temperature;
   if(p.magicalTemperature)result.magicalTemperature=true;

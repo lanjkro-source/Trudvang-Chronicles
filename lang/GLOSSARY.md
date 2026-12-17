@@ -2012,6 +2012,7 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 
 | Clé | English | Français |
 |---|---|---|
+| `TRUDVANG.Content.Source.WildheartDraugvatten` | Wildheart, p. 17 | Contes de Trudvang, p. 39 |
 | `TRUDVANG.Content.Source.GMG69` | Game Master's Guide, p. 69 | Guide du maître, p. 69 |
 | `TRUDVANG.Content.Source.GMG70` | Game Master's Guide, p. 70 | Guide du maître, p. 70 |
 | `TRUDVANG.Content.Source.GMG72` | Game Master's Guide, p. 72 | Guide du maître, p. 72 |
@@ -2382,6 +2383,22 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 |---|---|---|
 | `TRUDVANG.Content.Item.Torch.Name` | Torch | Torche |
 | `TRUDVANG.Content.Item.Torch.Description` | A resinous wooden torch providing portable light until consumed. | Une torche de bois résineux fournissant une lumière portable jusqu'à consommation. |
+
+## `TRUDVANG.Content.Item.Draugvatten`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.Draugvatten.Name` | Draugvatten (draugdrops) | Draugvatten (gouttes d’esprit) |
+| `TRUDVANG.Content.Item.Draugvatten.Description` | A cloudy gray liquid that alters perception and can reveal glimpses of Dimhall. | Un liquide gris et trouble qui altère la perception. On dit qu’il permet d’entrevoir Dimhall. |
+| `TRUDVANG.Content.Item.Draugvatten.Appearance` | Cloudy gray liquid, said to be water mingled with mist from Dimhall. | Liquide gris trouble, parfois présenté comme de la brume de Dimhall mêlée à de l’eau. |
+| `TRUDVANG.Content.Item.Draugvatten.Preparation` | None. | Aucune. |
+| `TRUDVANG.Content.Item.Draugvatten.Usage` | Drink chilled. | Boire frais. |
+| `TRUDVANG.Content.Item.Draugvatten.Effect` | Alters perception and can grant visions of Dimhall. | Altère la perception et peut donner au buveur des visions de Dimhall. |
+| `TRUDVANG.Content.Item.Draugvatten.Mild` | +1 to Shadow Arts tests to notice things. The drinker feels physically at ease. | +1 aux tests d’Arts des ombres pour remarquer quelque chose. Sensation physique agréable. |
+| `TRUDVANG.Content.Item.Draugvatten.Moderate` | +2 to Shadow Arts tests to notice things. Psyche and Intelligence increase by one degree. | +2 aux tests d’Arts des ombres pour remarquer quelque chose. Le Psychisme et l’Intelligence augmentent d’un degré. |
+| `TRUDVANG.Content.Item.Draugvatten.Strong` | +4 to Shadow Arts tests to notice things. Psyche and Intelligence increase by two degrees. Dimhall appears in the corner of the drinker’s eye. | +4 aux tests d’Arts des ombres pour remarquer quelque chose. Le Psychisme et l’Intelligence augmentent de deux degrés. Des visions de Dimhall apparaissent en périphérie. |
+| `TRUDVANG.Content.Item.Draugvatten.Total` | The drinker believes they are feasting with the dark lords in the gardens of Dimhall. The vision takes over and they cannot act. | Le buveur croit festoyer avec les sombres seigneurs dans les jardins de Dimhall. Il se consacre entièrement à cette vision et ne peut pas agir. |
+| `TRUDVANG.Content.Item.Draugvatten.Notice` | Notice something with draugvatten | Remarquer quelque chose grâce au draugvatten |
 
 ## `TRUDVANG.Content.Item.DragonBlood`
 

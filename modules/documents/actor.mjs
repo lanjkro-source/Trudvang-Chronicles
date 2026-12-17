@@ -364,7 +364,7 @@ export class TrudvangActor extends BaseActor {
 
   canPerformAction({movement = false, skill = false} = {}) {
     if (fatalAbsence(this)) return false;
-    if (isIncapacitated(this)) return false;
+    if (isIncapacitated(this) || consumablePolicy(this).forbidActions) return false;
     if (skill && fatalAmnesia(this)) return false;
     if (movement && isImmobilized(this)) return false;
     return true;

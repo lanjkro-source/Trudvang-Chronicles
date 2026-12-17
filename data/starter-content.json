@@ -2708,6 +2708,23 @@
       }
     },
     {
+      "nameKey": "TRUDVANG.Content.Item.Draugvatten.Name",
+      "type": "potion",
+      "img": "icons/consumables/potions/bottle-bulb-corked-green.webp",
+      "folder": "extracts",
+      "system": {
+        "consequenceId": "Draugvatten",
+        "effectKey": "TRUDVANG.Content.Item.Draugvatten.Effect",
+        "sourceKey": "TRUDVANG.Content.Source.WildheartDraugvatten",
+        "applicationKey": "TRUDVANG.Content.ExtractType.Alteration",
+        "strength": 4,
+        "durationKey": "TRUDVANG.Content.Duration.TwoHours",
+        "quantity": 1,
+        "weight": 0.1,
+        "value": 20
+      }
+    },
+    {
       "nameKey": "TRUDVANG.Content.Item.DragonBlood.Name",
       "type": "potion",
       "img": "icons/svg/blood.svg",

@@ -1720,6 +1720,7 @@
         "WelcomeArrival": "Accueil, l'arrivée"
       },
       "Source": {
+        "WildheartDraugvatten": "Contes de Trudvang, p. 39",
         "GMG69": "Guide du maître, p. 69",
         "GMG70": "Guide du maître, p. 70",
         "GMG72": "Guide du maître, p. 72",
@@ -1993,6 +1994,19 @@
         "Torch": {
           "Name": "Torche",
           "Description": "Une torche de bois résineux fournissant une lumière portable jusqu'à consommation."
+        },
+        "Draugvatten": {
+          "Name": "Draugvatten (gouttes d’esprit)",
+          "Description": "Un liquide gris et trouble qui altère la perception. On dit qu’il permet d’entrevoir Dimhall.",
+          "Appearance": "Liquide gris trouble, parfois présenté comme de la brume de Dimhall mêlée à de l’eau.",
+          "Preparation": "Aucune.",
+          "Usage": "Boire frais.",
+          "Effect": "Altère la perception et peut donner au buveur des visions de Dimhall.",
+          "Mild": "+1 aux tests d’Arts des ombres pour remarquer quelque chose. Sensation physique agréable.",
+          "Moderate": "+2 aux tests d’Arts des ombres pour remarquer quelque chose. Le Psychisme et l’Intelligence augmentent d’un degré.",
+          "Strong": "+4 aux tests d’Arts des ombres pour remarquer quelque chose. Le Psychisme et l’Intelligence augmentent de deux degrés. Des visions de Dimhall apparaissent en périphérie.",
+          "Total": "Le buveur croit festoyer avec les sombres seigneurs dans les jardins de Dimhall. Il se consacre entièrement à cette vision et ne peut pas agir.",
+          "Notice": "Remarquer quelque chose grâce au draugvatten"
         },
         "DragonBlood": {
           "Name": "Sang de dragon",

@@ -1720,6 +1720,7 @@
         "WelcomeArrival": "Welcome, the Arrival"
       },
       "Source": {
+        "WildheartDraugvatten": "Wildheart, p. 17",
         "GMG69": "Game Master's Guide, p. 69",
         "GMG70": "Game Master's Guide, p. 70",
         "GMG72": "Game Master's Guide, p. 72",
@@ -1993,6 +1994,19 @@
         "Torch": {
           "Name": "Torch",
           "Description": "A resinous wooden torch providing portable light until consumed."
+        },
+        "Draugvatten": {
+          "Name": "Draugvatten (draugdrops)",
+          "Description": "A cloudy gray liquid that alters perception and can reveal glimpses of Dimhall.",
+          "Appearance": "Cloudy gray liquid, said to be water mingled with mist from Dimhall.",
+          "Preparation": "None.",
+          "Usage": "Drink chilled.",
+          "Effect": "Alters perception and can grant visions of Dimhall.",
+          "Mild": "+1 to Shadow Arts tests to notice things. The drinker feels physically at ease.",
+          "Moderate": "+2 to Shadow Arts tests to notice things. Psyche and Intelligence increase by one degree.",
+          "Strong": "+4 to Shadow Arts tests to notice things. Psyche and Intelligence increase by two degrees. Dimhall appears in the corner of the drinker’s eye.",
+          "Total": "The drinker believes they are feasting with the dark lords in the gardens of Dimhall. The vision takes over and they cannot act.",
+          "Notice": "Notice something with draugvatten"
         },
         "DragonBlood": {
           "Name": "Dragon Blood",

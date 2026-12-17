@@ -6,7 +6,10 @@ import {TRANSFORMATION_TEMPLATES} from "../transformation-data.mjs";
 export function conditionalSituationBonuses(effect) {
  if(effect?.disabled || effect?.isSuppressed || effect?.duration?.expired)return [];
  if(effect.flags?.["trudvang-chronicles"]?.initialResistance&&!effect.flags["trudvang-chronicles"].initialResistance.resolved)return [];
- const meta=effect?.flags?.["trudvang-chronicles"]?.transformation;
+ const flags=effect?.flags?.["trudvang-chronicles"];
+ const notice=flags?.consumablePolicy?.notice;
+ if(notice>0)return [{skillChoice:true,skillOnly:true,restrictedSkill:"shadowArts",automatic:false,value:notice,conditionLabel:"TRUDVANG.Content.Item.Draugvatten.Notice"}];
+ const meta=flags?.transformation;
  const template=TRANSFORMATION_TEMPLATES[meta?.key];
  if(!template || meta?.sourceId!==template.sourceId)return [];
  const context=meta.ruleTestContext??{};
@@ -37,7 +40,7 @@ export function conditionalSkillModifiers(actor,skillKey="",ability=null,exclude
     && (!row.restrictedDiscipline || (ability?.system?.kind==="discipline"&&ability?.system?.catalogId===row.restrictedDiscipline) || (ability?.system?.kind==="specialty" && entry?.parentCatalogId===row.restrictedDiscipline))
     // TEMPORARY WORLD MIGRATION — 0.151 effects recorded the specialty name only.
     && (!row.requiresInput || (meta?.inputId ? meta.inputId===ability?.system?.catalogId : input && input.localeCompare(String(ability?.name??"").trim(),undefined,{sensitivity:"base"})===0));
-  }).map(row => ({label:[effect.name,effect.flags?.["trudvang-chronicles"]?.transformation?.input].filter(Boolean).join(" — "),value:row.value,...(row.consumeOnUse?{consumeEffectId:effect.id}:{})})));
+  }).map(row => ({label:[effect.name,effect.flags?.["trudvang-chronicles"]?.transformation?.input, row.conditionLabel ? game.i18n.localize(row.conditionLabel) : ""].filter(Boolean).join(" — "),value:row.value,...(row.consumeOnUse?{consumeEffectId:effect.id}:{})})));
 }
 
 const oneUseQueues=new WeakMap();
