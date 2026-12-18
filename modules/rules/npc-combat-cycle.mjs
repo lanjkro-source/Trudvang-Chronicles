@@ -4,8 +4,8 @@ import {npcCombatActionRounds} from "./npc-summary.mjs";
  * Repeated initiative/turn hooks in the same round must never refill or tick twice.
  * FR Bestiary p. 9: sizes >2–5 / >5–10 / >10 share CP over 2 / 3 / 4 rounds.
  */
-export function nextNpcCombatCycle(previous = {}, {combatId = "", round = 0, size} = {}) {
-  const max = npcCombatActionRounds(size);
+export function nextNpcCombatCycle(previous = {}, {combatId = "", round = 0, size, combatActionRounds} = {}) {
+  const max = npcCombatActionRounds(size, combatActionRounds);
   const currentRound = Math.max(0, Math.trunc(Number(round) || 0));
   const state = {combatId, round: currentRound, remaining: max, max,
     generation: Number(previous.generation || 0)};
@@ -20,7 +20,8 @@ export function nextNpcCombatCycle(previous = {}, {combatId = "", round = 0, siz
 }
 
 export function npcCombatCycleDisplay(actor, combat) {
-  const max = npcCombatActionRounds(actor.system.details?.size);
+  const {size, combatActionRounds} = actor.system.details ?? {};
+  const max = npcCombatActionRounds(size, combatActionRounds);
   const state = actor.system.combatCycle;
   return {max, remaining: state?.combatId === combat?.id && state?.max === max && state?.remaining > 0
     ? state.remaining : max};

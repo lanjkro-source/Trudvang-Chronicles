@@ -20,8 +20,10 @@ export function npcHealthRange(actor) {
   return {min, max, valid: Number.isInteger(min) && Number.isInteger(max) && min > 0 && max >= min};
 }
 
-/** Large creatures distribute one set of Combat Points over several rounds (FR Bestiary, p. 9). */
-export function npcCombatActionRounds(size) {
+/** An explicit scenario duration takes precedence over size (FR Bestiary, p. 9). */
+export function npcCombatActionRounds(size, combatActionRounds) {
+  const prescribed = Number(combatActionRounds);
+  if (Number.isSafeInteger(prescribed) && prescribed > 0) return prescribed;
   const raw = String(size ?? "").trim().replace(",", ".");
   if (raw.startsWith(">10") || raw.startsWith("10+")) return 4;
   const fraction = raw.match(/^(\d+)\s*\/\s*(\d+)/);

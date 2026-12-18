@@ -310,6 +310,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
         age: string(),
         fearFactor: string(),
         naturalArmor: integer(0, {min: 0}),
+        combatActionRounds: integer(0, {min: 0}),
         // Bestiary morphology (humanoid/winged humanoid/quadruped/winged quadruped/bird/entity/other).
         type: string(),
         // Bestiary movement lines: {mode, cost, distance, max}. Cost is kept for

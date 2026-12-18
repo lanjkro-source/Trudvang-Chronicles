@@ -104,6 +104,22 @@ test("an NPC joining a later round receives a full phase, whose countdown surviv
   assert.deepEqual(npcCombatCycleDisplay(actor, {id: "different"}), {remaining: 3, max: 3});
 });
 
+test("a scenario cycle controls both the displayed phase and its actual refresh", async () => {
+  let resets = 0;
+  const actor = {type: "npc", system: {details: {size: "5", combatActionRounds: 3}},
+    update: async changes => { actor.system.combatCycle = changes["system.combatCycle"]; },
+    resetCombatPoints: async ({cycle}) => { resets++; actor.system.combatCycle = cycle; }};
+  const combat = {id: "scenario", started: true, combatants: new Map([["giant", {id: "giant", actor}]])};
+  assert.deepEqual(npcCombatCycleDisplay(actor, combat), {remaining: 3, max: 3});
+  for (const round of [1,2,3]) await resetCurrentCombatantResources(combat, {combatantId:"giant", round}, {isActiveGM:true});
+  assert.equal(resets, 1);
+  assert.deepEqual(npcCombatCycleDisplay(actor, combat), {remaining: 1, max: 3});
+  assert(combatResourcesRefreshIsDue(actor, 4, combat.id));
+  await resetCurrentCombatantResources(combat, {combatantId:"giant", round:4}, {isActiveGM:true});
+  assert.equal(resets, 2);
+  assert.deepEqual(npcCombatCycleDisplay(actor, combat), {remaining: 3, max: 3});
+});
+
 test("cycle state handles skipped rounds, rewinds, new combats and size changes", () => {
   const initial = nextNpcCombatCycle({}, {combatId: "combat", round: 4, size: "5"}).state;
   assert.equal(nextNpcCombatCycle(initial, {combatId: "combat", round: 3, size: "5"}).changed, false);

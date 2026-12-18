@@ -31,10 +31,11 @@ export function combatInitiativesAreReady(combat) {
     && combatant.initiative !== undefined && Number.isFinite(Number(combatant.initiative)));
 }
 
-/** PCs and weapon actions of a large NPC last for its entire size-based cycle. */
+/** Combat Points and weapon actions last for the NPC’s entire cycle. */
 export function combatResourcesRefreshIsDue(actor, round, combatId = actor?.system?.combatCycle?.combatId ?? "") {
   if (actor?.type !== "npc") return true;
-  return nextNpcCombatCycle(actor.system.combatCycle, {combatId, round, size: actor.system.details?.size}).refresh;
+  return nextNpcCombatCycle(actor.system.combatCycle, {combatId, round, size: actor.system.details?.size,
+    combatActionRounds: actor.system.details?.combatActionRounds}).refresh;
 }
 
 /** Activate the highest-initiative combatant once every participant has rolled. */
@@ -75,7 +76,8 @@ export async function resetCurrentCombatantResources(combat, current, {isActiveG
   // read the persisted phase only after the preceding actor update completed.
   const pending = (resourceUpdates.get(actor) ?? Promise.resolve()).catch(() => {}).then(async () => {
     const cycle = nextNpcCombatCycle(actor.system.combatCycle, {combatId: combat.id ?? "",
-      round: current.round ?? combat.round, size: actor.system.details?.size});
+      round: current.round ?? combat.round, size: actor.system.details?.size,
+      combatActionRounds: actor.system.details?.combatActionRounds});
     if (!cycle.changed) return false;
     if (cycle.refresh) await actor.resetCombatPoints({cycle: cycle.state});
     else await actor.update({"system.combatCycle": cycle.state});
