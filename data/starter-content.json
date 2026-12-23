@@ -2727,7 +2727,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.RamslokFlower.Name",
       "type": "potion",
-      "img": "icons/consumables/plants/leaf-lobed-full-green.webp",
+      "img": "systems/trudvang-chronicles/assets/extracts/ramslok.webp",
       "folder": "extracts",
       "system": {
         "consequenceId": "RamslokFlower",
@@ -2755,7 +2755,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Folfjoskante.Name",
       "type": "potion",
-      "img": "icons/consumables/plants/mushroom-capped-white-red.webp",
+      "img": "systems/trudvang-chronicles/assets/extracts/folfjoskante.webp",
       "folder": "extracts",
       "system": {
         "consequenceId": "Folfjoskante",
@@ -2769,7 +2769,7 @@
     {
       "nameKey": "TRUDVANG.Content.Item.Silvervandel.Name",
       "type": "potion",
-      "img": "icons/consumables/plants/leaf-lobed-full-green.webp",
+      "img": "systems/trudvang-chronicles/assets/extracts/silvervandel.webp",
       "folder": "extracts",
       "system": {
         "consequenceId": "Silvervandel",

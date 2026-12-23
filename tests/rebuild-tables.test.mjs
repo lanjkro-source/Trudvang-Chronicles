@@ -76,7 +76,7 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75, 76, 80]) test(`version 81 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+for (const previousVersion of [74, 75, 76, 80]) test(`version 82 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
   const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
@@ -124,7 +124,7 @@ for (const previousVersion of [74, 75, 76, 80]) test(`version 81 installs shared
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),81);
+  assert.equal(settings.get("starterContentVersion"),82);
   const plants = new Set(["RamslokFlower","DrutpemmaSap","Folfjoskante","Silvervandel"]);
   const extracts = items.filter(item => plants.has(item.system?.consequenceId));
   assert.equal(extracts.length,4);
@@ -155,4 +155,51 @@ for (const previousVersion of [74, 75, 76, 80]) test(`version 81 installs shared
   if (previousVersion < 76) assert.ok(changed.get("warrior").includes("</p><p>À la création, cet archétype accorde 50 points de création supplémentaires"));
   if (previousVersion === 74) assert.match(changed.get("joaringFaith"), /<h2>Panthéon<\/h2>/);
   assert.equal(await importStarterContent(),false);
+});
+
+test("version 82 repairs the three default plant icons in existing worlds, including token inventories", async t => {
+  const previous = Object.fromEntries(["game", "fetch", "ui"].map(key => [key, globalThis[key]]));
+  t.after(() => Object.assign(globalThis, previous));
+  const brokenLeaf = "icons/consumables/plants/leaf-lobed-full-green.webp";
+  const brokenMushroom = "icons/consumables/plants/mushroom-capped-white-red.webp";
+  const potion = (consequenceId, img) => ({id: consequenceId, type:"potion", img, system:{consequenceId, quantity:7}});
+  const world = potion("RamslokFlower", brokenLeaf);
+  const silver = potion("Silvervandel", brokenLeaf);
+  const custom = potion("RamslokFlower", "custom/plant.webp");
+  const mushroom = potion("Folfjoskante", brokenMushroom);
+  world.update = async data => {
+    assert.deepEqual(Object.keys(data), ["img"]);
+    Object.assign(world, data);
+  };
+  function inventory(items) {
+    return {items, async updateEmbeddedDocuments(type, updates) {
+      assert.equal(type, "Item");
+      for (const data of updates) {
+        assert.deepEqual(Object.keys(data), ["_id", "img"]);
+        items.find(item => item.id === data._id).img = data.img;
+      }
+    }};
+  }
+  let version = 81;
+  const data = JSON.parse(readFileSync(new URL("../data/starter-content.json", import.meta.url), "utf8"));
+  globalThis.fetch = async path => {
+    assert.ok(path.endsWith("/data/starter-content.json"));
+    return {ok:true, json:async () => data};
+  };
+  globalThis.ui = {notifications:{error:() => assert.fail("Plant icon repair failed")}};
+  globalThis.game = {
+    actors:[inventory([silver, custom])], items:[world],
+    scenes:[{tokens:[{actor:inventory([mushroom])}]}], i18n:{lang:"fr"},
+    settings:{get:(_scope,key) => key === "starterContentVersion" ? version : "fr",
+      async set(_scope,key,value) { assert.equal(key, "starterContentVersion"); version = value; }}
+  };
+  assert.equal(await importStarterContent(), true);
+  assert.equal(version, 82);
+  for (const item of [world, silver, mushroom]) {
+    const reference = data.items.find(entry => entry.system?.consequenceId === item.id);
+    assert.equal(item.img, reference.img);
+    assert.equal(item.system.quantity, 7);
+  }
+  assert.equal(custom.img, "custom/plant.webp");
+  assert.equal(await importStarterContent(), false);
 });

@@ -52,7 +52,8 @@ import {FIXED_EXTRACTS} from "./rules/consumable-effects.mjs";
 // Version 79 refreshes official art on starter weapon/shield copies in existing worlds.
 // Version 80 corrects the hunting kit image rule colliding with Hunting Bow.
 // TEMPORARY WORLD MIGRATION — version 81 installs the Wildheart farm extracts.
-const CONTENT_VERSION = 81;
+// TEMPORARY WORLD MIGRATION — version 82 repairs the image paths assigned in version 81.
+const CONTENT_VERSION = 82;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -426,6 +427,34 @@ export async function syncStarterConsumables(source, translationsByKey) {
       if (entry.system.consumable === true && item.system.consumable !== true) update["system.consumable"] = true;
       if (entry.system.consequenceId && item.system.consequenceId !== entry.system.consequenceId) update["system.consequenceId"] = entry.system.consequenceId;
       return Object.keys(update).length > 1 ? [update] : [];
+    });
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
+}
+
+// TEMPORARY WORLD MIGRATION — swap the broken version 81 defaults without overwriting custom images.
+async function repairFarmExtractImages(source) {
+  const oldImages = {
+    RamslokFlower: "icons/consumables/plants/leaf-lobed-full-green.webp",
+    Folfjoskante: "icons/consumables/plants/mushroom-capped-white-red.webp",
+    Silvervandel: "icons/consumables/plants/leaf-lobed-full-green.webp"
+  };
+  const replacements = new Map(source.items.filter(entry => Object.hasOwn(oldImages, entry.system?.consequenceId))
+    .map(entry => [entry.system.consequenceId, entry.img]));
+  const replacement = item => {
+    const id = item.system?.consequenceId || item.getFlag?.(SYSTEM_ID, "starterId")?.split(".").at(-1);
+    return item.type === "potion" && item.img === oldImages[id] ? replacements.get(id) : undefined;
+  };
+  for (const item of game.items ?? []) {
+    const img = replacement(item);
+    if (img) await item.update({img});
+  }
+  const actors = new Set(game.actors ?? []);
+  for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) if (token.actor) actors.add(token.actor);
+  for (const actor of actors) {
+    const updates = Array.from(actor.items ?? []).flatMap(item => {
+      const img = replacement(item);
+      return img ? [{_id: item.id, img}] : [];
     });
     if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   }
@@ -1410,7 +1439,7 @@ export async function importStarterContent({force = false} = {}) {
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
     // TEMPORARY WORLD MIGRATION — version 80 needs only the farm extracts. Versions 74–79 also need the previous partial update.
-    const partialUpdate = !force && installed >= 74 && installed <= 80 && CONTENT_VERSION === 81 && importedLocale === currentLocale;
+    const partialUpdate = !force && installed >= 74 && installed <= 81 && CONTENT_VERSION === 82 && importedLocale === currentLocale;
     const extractsOnly = partialUpdate && installed === 80;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
@@ -1418,6 +1447,12 @@ export async function importStarterContent({force = false} = {}) {
     const response = await fetch(`systems/${SYSTEM_ID}/data/starter-content.json`);
     if (!response.ok) throw new Error(`Starter content request failed: ${response.status}`);
     const source = await response.json();
+    // TEMPORARY WORLD MIGRATION — version 81 already contains the four plants. Change only their broken images.
+    if (installed > 0 && installed < 82) await repairFarmExtractImages(source);
+    if (partialUpdate && installed === 81) {
+      await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
+      return true;
+    }
 
     const folderKeys = Object.values(source.folders).map(config => config.nameKey);
     const docKeys = [

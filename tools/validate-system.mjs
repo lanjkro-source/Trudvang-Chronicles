@@ -156,6 +156,14 @@ for (const key of collectKeyFields(content)) {
   if (!frenchLocalization.has(key)) failures.push(`Missing French localization key: ${key}`);
 }
 
+const bundledAssetPrefix = "systems/" + system.id + "/assets/";
+for (const item of content.items ?? []) {
+  if (!item.img?.startsWith(bundledAssetPrefix)) continue;
+  if (!existsSync(join(root, "assets", item.img.slice(bundledAssetPrefix.length)))) {
+    failures.push("Missing bundled starter item image: " + item.nameKey + " (" + item.img + ")");
+  }
+}
+
 // Every extract field is displayed on the sheet or in the use result, including old inventory copies.
 for (const extract of (content.items || []).filter(item => item.type === "potion")) {
   const id = extract.nameKey.split(".").at(-2);
