@@ -1444,6 +1444,8 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Portrait.ForceAll` | Force large display for all players | Forcer l'affichage en grand chez tous les joueurs |
 | `TRUDVANG.Portrait.Send` | Share | Partager |
 | `TRUDVANG.Portrait.CardTitle` | Portrait | Portrait |
+| `TRUDVANG.Portrait.ShareImage` | Share image | Partager l’image |
+| `TRUDVANG.Portrait.ImageTitle` | Image | Image |
 
 ## `TRUDVANG.Roll`
 

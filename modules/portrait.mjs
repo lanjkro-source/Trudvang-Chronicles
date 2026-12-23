@@ -196,6 +196,45 @@ export function registerTokenPortraitMenu() {
   Hooks.on("canvasTearDown", () => removeMenu?.());
 }
 
+async function postImageCard({src, title, uuid, cardLabel, speaker, flags}) {
+  const content = await renderTemplate("systems/trudvang-chronicles/templates/chat/portrait-card.hbs", {src, title, uuid, cardLabel});
+  return ChatMessage.create({content, ...(speaker && {speaker}), ...(flags && {flags})});
+}
+
+/** Post an image that everyone can reopen. GMs can also open it for connected players. */
+export async function shareImage({src, title = "", uuid = "", forceAll = false} = {}) {
+  if (!src) return null;
+  const message = await postImageCard({src, title, uuid, cardLabel: "TRUDVANG.Portrait.ImageTitle"});
+  if (message && forceAll && game.user?.isGM) openPortraitPopout({src, title, uuid}).shareImage();
+  return message;
+}
+
+export function canShareItemImage(item) {
+  return Boolean(item?.img && (game.user?.isGM || item.isOwner));
+}
+
+export async function shareItemImageDialog(item) {
+  if (!canShareItemImage(item)) return false;
+  const src = item.img;
+  const title = item.name;
+  const attribute = value => escapeHtml(value).replaceAll('"', "&quot;");
+  const DialogClass = foundry.applications.api.DialogV2;
+  const checked = game.user.isGM && game.settings?.get(SYSTEM_ID, "portraitForceAllDefault") ? "checked" : "";
+  const content = `<div class="trudvang roll-dialog portrait-dialog">
+    <div class="portrait-grid"><div class="portrait-choice"><img src="${attribute(src)}" alt="${attribute(title)}"></div></div>
+    ${game.user.isGM ? `<label class="checkbox"><input type="checkbox" name="forceAll" ${checked}> ${escapeHtml(game.i18n.localize("TRUDVANG.Portrait.ForceAll"))}</label>` : ""}
+  </div>`;
+  const choice = await DialogClass.wait({
+    window: {title: game.i18n.localize("TRUDVANG.Portrait.ShareImage")},
+    classes: ["trudvang", "portrait-picker-window"], position: {width: 440}, content,
+    buttons: [{action: "share", icon: "fas fa-image", label: game.i18n.localize("TRUDVANG.Portrait.Send"), default: true,
+      callback: (event, button, dialog) => ({forceAll: Boolean((button.form ?? dialog.element).querySelector("[name=forceAll]")?.checked)})
+    }, {action: "cancel", label: game.i18n.localize("TRUDVANG.Action.Cancel"), callback: () => false}],
+    modal: false, rejectClose: false
+  });
+  return choice && canShareItemImage(item) ? shareImage({src, title, uuid: item.uuid, forceAll: choice.forceAll}) : false;
+}
+
 /**
  * Post an actor portrait to chat and, when requested by the GM, force the
  * large popout on every connected client. A non-GM `forceAll` request only
@@ -207,19 +246,9 @@ export async function showActorPortrait(actor, { forceAll = false, src = actor?.
   forceAll = Boolean(forceAll && game.user?.isGM);
   const title = actor.name;
   const uuid = actor.uuid;
-  const content = await renderTemplate("systems/trudvang-chronicles/templates/chat/portrait-card.hbs", {
-    actorName: title,
-    actorImg: src,
-    actorUuid: uuid
-  });
-  // The flag doubles as a persistent fallback: clients that miss the live
-  // socket emit (stale code, late join) still open the popout once when the
-  // chat card renders (see attachListeners in chat.mjs).
-  const message = await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content,
-    flags: { [SYSTEM_ID]: { forceShowPortrait: forceAll } }
-  });
+  // Legacy portrait clients also use the flag as a fallback for the live socket.
+  const message = await postImageCard({src, title, uuid, cardLabel: "TRUDVANG.Portrait.CardTitle",
+    speaker: ChatMessage.getSpeaker({actor}), flags: {[SYSTEM_ID]: {forceShowPortrait: forceAll}}});
   if (forceAll && game.user?.isGM) {
     openPortraitPopout({ src, title, uuid });
     console.info(`Trudvang Chronicles | Sharing portrait "${title}" with all connected players.`);
@@ -269,7 +298,7 @@ export async function showActorPortraitDialog(actor) {
   return showActorPortrait(actor, answered);
 }
 
-function actorFromDirectoryEntry(...args) {
+function documentFromDirectoryEntry(collection, args) {
   // V14 calls visible(li) but onClick(event, li): scan every argument for a
   // usable directory row instead of assuming a fixed position.
   for (const arg of args) {
@@ -278,8 +307,8 @@ function actorFromDirectoryEntry(...args) {
         ? arg.target.closest("[data-entry-id], [data-document-id]") ?? arg.currentTarget ?? null
         : null;
     const id = element?.dataset?.documentId ?? element?.dataset?.entryId;
-    const actor = id ? game.actors?.get(id) : null;
-    if (actor) return actor;
+    const document = id ? collection?.get(id) : null;
+    if (document) return document;
   }
   return null;
 }
@@ -302,11 +331,23 @@ export function registerPortraitDirectoryHook() {
     menuItems.push({
       label: game.i18n.localize("TRUDVANG.Portrait.ShareMenu"),
       icon: '<i class="fas fa-image" aria-hidden="true"></i>',
-      visible: (...args) => Boolean(actorFromDirectoryEntry(...args)),
+      visible: (...args) => Boolean(documentFromDirectoryEntry(game.actors, args)),
       onClick: async (...args) => {
-        const actor = actorFromDirectoryEntry(...args);
+        const actor = documentFromDirectoryEntry(game.actors, args);
         if (actor) await showActorPortraitDialog(actor);
       }
+    });
+  });
+}
+
+export function registerItemImageDirectoryHook() {
+  Hooks.on("getItemContextOptions", (application, menuItems) => {
+    if (!Array.isArray(menuItems)) return;
+    menuItems.push({
+      label: game.i18n.localize("TRUDVANG.Portrait.ShareImage"),
+      icon: '<i class="fas fa-image" aria-hidden="true"></i>',
+      visible: (...args) => canShareItemImage(documentFromDirectoryEntry(game.items, args)),
+      onClick: (...args) => shareItemImageDialog(documentFromDirectoryEntry(game.items, args))
     });
   });
 }

@@ -6,7 +6,7 @@ import {actorPortraitSelectionUpdate, actorPortraitSources, normalizePortraitSou
 
 const lang = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
 const localize = key => key.split(".").reduce((value, part) => value?.[part], lang) ?? key;
-const messages = [], popouts = [], sockets = [], dialogs = [];
+const messages = [], popouts = [], sockets = [], dialogs = [], sharedImages = [];
 let answerDialog = () => false;
 globalThis.document = {createElement: () => ({
   set textContent(value) { this.value = String(value); },
@@ -24,13 +24,14 @@ globalThis.foundry = {applications: {
     async _onRender() {}
   }},
   apps: {ImagePopout: class {
-    constructor(options) { popouts.push(options); }
+    constructor(options) { this.options = options; popouts.push(options); }
     render(options) { this.renderOptions = options; }
+    shareImage() { sharedImages.push(this.options); }
   }}
 }};
 Handlebars.registerHelper("localize", localize);
 globalThis.ChatMessage = {getSpeaker: ({actor}) => ({actor: actor.id}), create: async data => { messages.push(data); return data; }};
-const {manageActorPortraits, showActorPortrait, showActorPortraitDialog, registerPortraitDirectoryHook, registerTokenPortraitMenu} = await import("../modules/portrait.mjs");
+const {manageActorPortraits, showActorPortrait, showActorPortraitDialog, registerPortraitDirectoryHook, registerTokenPortraitMenu, shareImage, shareItemImageDialog, registerItemImageDirectoryHook} = await import("../modules/portrait.mjs");
 const actor = extra => ({id: "actor", uuid: "Actor.actor", name: "Portrait <test>", img: "sheet.webp", isOwner: true,
   system: {portraits: ["sheet.webp", "shared.webp", "third.webp"]},
   updates: [], async update(changes) { this.updates.push(changes); return changes; }, ...extra});
@@ -226,4 +227,55 @@ test("player right-click opens a visible unowned NPC's full portrait locally", t
   token.isVisible = true;
   rightClick();
   assert.equal(menus.length, 1);
+});
+
+test("a scene image produces one public chat card and one native large share", async () => {
+  const before = [messages.length,popouts.length,sharedImages.length];
+  await shareImage({src:"modules/scenario/view.webp", title:"Vue du port", forceAll:true});
+  assert.deepEqual([messages.length,popouts.length,sharedImages.length],before.map(count=>count+1));
+  assert.match(messages.at(-1).content,/data-src="modules\/scenario\/view.webp"/);
+  assert.match(messages.at(-1).content,/data-title="Vue du port"/);
+  assert.equal(messages.at(-1).whisper,undefined);
+  assert.deepEqual(sharedImages.at(-1),popouts.at(-1));
+});
+
+test("item image sharing checks ownership, respects cancellation and only lets the GM force it", async t => {
+  const item = {uuid:"Item.test", name:"Anneau rare", img:"anneau.webp", isOwner:true};
+  t.after(() => {game.user.isGM = true; delete game.settings;});
+  game.settings = {get: (_scope,key) => key === "portraitForceAllDefault"};
+  answerDialog = options => {
+    assert.match(options.content,/src="anneau.webp"/);
+    assert.match(options.content,/name="forceAll" checked/);
+    return options.buttons[0].callback(null,{form:selectionRoot("0","0",true)},{});
+  };
+  await shareItemImageDialog(item);
+  assert.match(messages.at(-1).content,/data-uuid="Item.test"/);
+  assert.equal(sharedImages.at(-1).src,"anneau.webp");
+  const before = [messages.length,sharedImages.length];
+  answerDialog = () => false;
+  assert.equal(await shareItemImageDialog(item), false);
+  assert.deepEqual([messages.length,sharedImages.length],before);
+  game.user.isGM = false;
+  assert.equal(await shareItemImageDialog({...item,isOwner:false}), false);
+  answerDialog = options => {
+    assert.doesNotMatch(options.content,/name="forceAll"/);
+    return {forceAll:true};
+  };
+  await shareItemImageDialog(item);
+  assert.deepEqual([messages.length,sharedImages.length],[before[0]+1,before[1]]);
+});
+
+test("item directories add a sharing action only for items with a shareable image", t => {
+  const before = Object.fromEntries(["Hooks","HTMLElement"].map(key=>[key,globalThis[key]]));
+  t.after(()=>{Object.assign(globalThis,before); delete game.items;});
+  const handlers = new Map();
+  globalThis.Hooks = {on: (name, callback) => handlers.set(name,callback)};
+  globalThis.HTMLElement = class {constructor(id) {this.dataset = {entryId:id};}};
+  game.items = new Map([["valid",{img:"item.webp"}],["missing",{img:""}]]);
+  registerItemImageDirectoryHook();
+  const menu = [];
+  handlers.get("getItemContextOptions")({},menu);
+  assert.equal(menu[0].label,"Partager l’image");
+  assert.equal(menu[0].visible(new HTMLElement("valid")),true);
+  assert.equal(menu[0].visible(new HTMLElement("missing")),false);
 });

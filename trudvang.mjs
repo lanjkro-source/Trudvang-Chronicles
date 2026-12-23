@@ -21,7 +21,7 @@ import {executeConsequences,createConsequenceEffect,announceConsequences} from "
 import {requestEnvironmentRoll} from "./modules/environment-request.mjs";
 import { registerChatListeners } from "./modules/chat.mjs";
 import { registerCombatDockSupport } from "./modules/combat-dock.mjs";
-import { registerPortraitDirectoryHook, registerPortraitSocket, registerTokenPortraitMenu } from "./modules/portrait.mjs";
+import { registerItemImageDirectoryHook, registerPortraitDirectoryHook, registerPortraitSocket, registerTokenPortraitMenu, shareImage } from "./modules/portrait.mjs";
 import {registerCompendiumIcons} from "./modules/compendium-capacity-icons.mjs";
 import { ACTOR_DATA_MODELS, ITEM_DATA_MODELS } from "./modules/data-models.mjs";
 import { configureEffects, registerEffectHooks } from "./modules/effects.mjs";
@@ -74,6 +74,7 @@ Hooks.once("init", () => {
   // ready), so this must be registered at init — a ready-time Hooks.on would
   // never fire. Socket setup stays in ready (needs game.socket).
   registerPortraitDirectoryHook();
+  registerItemImageDirectoryHook();
   registerTokenPortraitMenu();
   registerShareContextMenus();
   registerCombatDockSupport();
@@ -230,7 +231,7 @@ Hooks.once("init", () => {
 
   // Public macro API: the generic situation-roll macro calls
   // `game.trudvang.rollGenericSituation()` (no actor required).
-  game.trudvang = {generateRandomName, rollGenericSituation, requestTraitSituationRoll, rollGenericDamage, rollGenericFear, requestGenericSituationRoll, advanceDay, advanceDuration, advanceWorldTime, requestEnvironmentRoll, requestSkillRoll, executeConsequences, createConsequenceEffect, announceConsequences};
+  game.trudvang = {generateRandomName, rollGenericSituation, requestTraitSituationRoll, rollGenericDamage, rollGenericFear, requestGenericSituationRoll, advanceDay, advanceDuration, advanceWorldTime, requestEnvironmentRoll, requestSkillRoll, executeConsequences, createConsequenceEffect, announceConsequences, shareImage};
 
   const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 

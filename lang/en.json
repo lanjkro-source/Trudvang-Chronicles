@@ -1244,7 +1244,9 @@
       "DialogTitle": "Share the portrait of {actor}",
       "ForceAll": "Force large display for all players",
       "Send": "Share",
-      "CardTitle": "Portrait"
+      "CardTitle": "Portrait",
+      "ShareImage": "Share image",
+      "ImageTitle": "Image"
     },
     "Roll": {
       "Success": "Success",

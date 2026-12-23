@@ -26,6 +26,7 @@ import {itemEffectEditState,intrinsicItemSheetUpdate,itemProtectionModifiers} fr
 import {ITEM_QUALITIES,itemQuality,intrinsicQualityUpdate} from "../rules/item-quality.mjs";
 import {configureNoajRelic,relicItemView,restoreNoajRelic} from "../noaj-relics.mjs";
 import {isFixedExtract} from "../consumable-effects.mjs";
+import {canShareItemImage, shareItemImageDialog} from "../portrait.mjs";
 
 const isCustomTablet = item => item.type === "tablet" && !TABLET_BY_ID.has(item.system.catalogId || item.getFlag?.("trudvang-chronicles", "catalogId"));
 
@@ -106,6 +107,13 @@ export class TrudvangItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     main: {template: "systems/trudvang-chronicles/templates/item/item-sheet.hbs",
       scrollable: [".item-sheet-body > .tab", ".item-description .editor-content"]}
   };
+
+  _getHeaderControls() {
+    return [...super._getHeaderControls(), {
+      action: "share-image", icon: "fas fa-image", label: "TRUDVANG.Portrait.ShareImage",
+      visible: () => canShareItemImage(this.item), onClick: () => shareItemImageDialog(this.item)
+    }];
+  }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
