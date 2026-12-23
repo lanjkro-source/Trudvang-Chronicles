@@ -2054,6 +2054,7 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Content.Source.Bestiary130` | Jörgi’s Bestiary, p. 130 | Bestiaire de Jorge, p. 130 |
 | `TRUDVANG.Content.Source.Bestiary142` | Jörgi’s Bestiary, p. 142 | Bestiaire de Jorge, p. 142 |
 | `TRUDVANG.Content.Source.RitualEquipment` | Game Master’s Guide, Quality: ritual equipment | Livre des règles, p. 106 : équipement rituel |
+| `TRUDVANG.Content.Source.WildheartFarmPlants` | Wildheart (the undead farmer) | Contes de Trudvang, p. 54 |
 
 ## `TRUDVANG.Content.ExtractType`
 
@@ -2076,6 +2077,9 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Content.Duration.FourMinutes` | 4 minutes | 4 minutes |
 | `TRUDVANG.Content.Duration.OneHour` | 1 hour | 1 heure |
 | `TRUDVANG.Content.Duration.SixHours` | 6 hours | 6 heures |
+| `TRUDVANG.Content.Duration.OneD4Hours` | 1d4 hours | 1d4 heures |
+| `TRUDVANG.Content.Duration.OneD6Hours` | 1d6 hours | 1d6 heures |
+| `TRUDVANG.Content.Duration.Immediate` | Immediate | Immédiate |
 
 ## `TRUDVANG.Content.GenericDescription.Weapon`
 
@@ -3525,6 +3529,50 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 |---|---|---|
 | `TRUDVANG.Content.Item.Lantern.Name` | Lantern | Lanterne |
 | `TRUDVANG.Content.Item.Lantern.Description` | A portable oil lantern. | Une lanterne portable à huile. |
+
+## `TRUDVANG.Content.Item.RamslokFlower`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.RamslokFlower.Name` | Ramslok Flower | Fleur de ramslok |
+| `TRUDVANG.Content.Item.RamslokFlower.Description` | A ramslok flower can provide a short-lived reserve of divinity points. | Une fleur de ramslok peut fournir une réserve de points de divinité de courte durée. |
+| `TRUDVANG.Content.Item.RamslokFlower.Appearance` | A harvested ramslok flower, portioned by dose. | Fleur de ramslok récoltée, conditionnée par dose. |
+| `TRUDVANG.Content.Item.RamslokFlower.Preparation` | The GM determines how many doses are available when harvesting. | Le MJ détermine le nombre de doses disponibles lors de la récolte. |
+| `TRUDVANG.Content.Item.RamslokFlower.Usage` | Consume one flower. | Consommer une fleur. |
+| `TRUDVANG.Content.Item.RamslokFlower.Effect` | Grants 1d10 temporary divinity points (OR 10) for 1d6 hours. | Accorde 1d10 points de divinité temporaires (JO 10) pendant 1d6 heures. |
+
+## `TRUDVANG.Content.Item.DrutpemmaSap`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.DrutpemmaSap.Name` | Drutpemma Sap | Sève de drutpemma |
+| `TRUDVANG.Content.Item.DrutpemmaSap.Description` | Blue drutpemma sap can be used to prepare dressings. | La sève bleue de drutpemma sert à préparer des pansements. |
+| `TRUDVANG.Content.Item.DrutpemmaSap.Appearance` | Blue drutpemma sap. | Sève bleue de drutpemma. |
+| `TRUDVANG.Content.Item.DrutpemmaSap.Preparation` | Soak a dressing in one dose of sap. | Imbiber un pansement d’une dose de sève. |
+| `TRUDVANG.Content.Item.DrutpemmaSap.Usage` | Apply one dose of sap to a wound. | Appliquer une dose de sève sur une blessure. |
+| `TRUDVANG.Content.Item.DrutpemmaSap.Effect` | Immediately restores 1d10 Body Points. | Rend immédiatement 1d10 points de santé. |
+
+## `TRUDVANG.Content.Item.Folfjoskante`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.Folfjoskante.Name` | Folfjoskanting | Folfjoskante |
+| `TRUDVANG.Content.Item.Folfjoskante.Description` | Folfjoskanting is yellow before ripening, then turns white. Only the white mushroom has an effect. | Le folfjoskante jaunit avant maturité puis blanchit. Seul le champignon blanc a un effet. |
+| `TRUDVANG.Content.Item.Folfjoskante.Appearance` | The mushroom is white when ripe and yellow beforehand. | Champignon blanc à maturité, jaune avant maturité. |
+| `TRUDVANG.Content.Item.Folfjoskante.Preparation` | Harvest the mushroom when ripe. | Récolter le champignon à maturité. |
+| `TRUDVANG.Content.Item.Folfjoskante.Usage` | Consume one dose of ripe mushroom. | Consommer une dose de champignon mûr. |
+| `TRUDVANG.Content.Item.Folfjoskante.Effect` | Increases Strength by one step for 1d4 hours, using the Vigor spell’s progression table. | Augmente la Force d’un degré pendant 1d4 heures, selon la table du sortilège Vigueur. |
+
+## `TRUDVANG.Content.Item.Silvervandel`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.Content.Item.Silvervandel.Name` | Silvervender | Silvervändeln |
+| `TRUDVANG.Content.Item.Silvervandel.Description` | Silvervender blooms only as the plant dies. Its black flower can be used to prepare a potency 5 poison. | La silvervändeln ne fleurit qu’au moment de mourir. Sa fleur noire permet de préparer un poison de force 5. |
+| `TRUDVANG.Content.Item.Silvervandel.Appearance` | A black flower. | Fleur noire. |
+| `TRUDVANG.Content.Item.Silvervandel.Preparation` | Make a Care (Healing and Drugs, Extracts and Potions) test at −10 to prepare the poison. The GM determines how many doses are produced. | Test de Savoir-faire (Soins & remèdes, Extraits & poisons) à −10 pour préparer le poison. Le MJ fixe le nombre de doses obtenues. |
+| `TRUDVANG.Content.Item.Silvervandel.Usage` | Use one dose of prepared poison on the victim. | Appliquer une dose de poison préparé à la victime. |
+| `TRUDVANG.Content.Item.Silvervandel.Effect` | Deals 1d10 poison damage (OR 10) each hour for 1d6 hours. Armor does not protect against this damage. | Inflige 1d10 dégâts de poison (JO 10) par heure pendant 1d6 heures. L’armure ne protège pas de ces dégâts. |
 
 ## `TRUDVANG.Content.Table.HeadRegeneration`
 
@@ -16604,6 +16652,9 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TRUDVANG.Consequence.Sleep` | Sleep — Black Heather | Sommeil — Svartljunghed |
 | `TRUDVANG.Consequence.RiskTriggered` | risk triggered: the GM applies the described consequence | risque réalisé : le MJ applique la conséquence décrite |
 | `TRUDVANG.Consequence.RiskAvoided` | risk avoided | risque évité |
+| `TRUDVANG.Consequence.RamslokGrant` | {points} temporary divinity points for {hours} h. | {points} points de divinité temporaires pour {hours} h. |
+| `TRUDVANG.Consequence.ConsumptionDuration` | Duration: {hours} h. | Durée : {hours} h. |
+| `TRUDVANG.Consequence.TimedDivinity` | Time-limited temporary divinity points | Points de divinité temporaires à durée limitée |
 
 ## `TRUDVANG.Consequence.Result`
 

@@ -76,7 +76,7 @@ test("rebuildTables localizes the table name and description", async t => {
   assert.equal(created[0].description, "TRUDVANG.Content.Table.StormlanderNames.Description");
 });
 
-for (const previousVersion of [74, 75, 76]) test(`version 80 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
+for (const previousVersion of [74, 75, 76, 80]) test(`version 81 installs shared content and preserves unrelated starter journals from version ${previousVersion}`, async t => {
   const previous = Object.fromEntries(["game", "fetch", "Folder", "Actor", "Item", "ui"].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
   const locale = JSON.parse(readFileSync(new URL("../lang/fr.json", import.meta.url), "utf8"));
@@ -124,7 +124,18 @@ for (const previousVersion of [74, 75, 76]) test(`version 80 installs shared con
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),80);
+  assert.equal(settings.get("starterContentVersion"),81);
+  const plants = new Set(["RamslokFlower","DrutpemmaSap","Folfjoskante","Silvervandel"]);
+  const extracts = items.filter(item => plants.has(item.system?.consequenceId));
+  assert.equal(extracts.length,4);
+  assert.ok(extracts.every(item => folders.get(item.folder).name === "Extraits" && item.system.quantity === 1));
+  if (previousVersion === 80) {
+    assert.equal(items.length,4);
+    assert.equal(actors.length,0);
+    assert.equal(changed.size,0);
+    assert.equal(await importStarterContent(),false);
+    return;
+  }
   assert.equal(actors.length,1);
   assert.equal(actors[0].type,"group");
   const grant=previousVersion === 76 ? actorWrites[0] : actors[0];

@@ -1761,7 +1761,8 @@
         "Bestiary127": "Bestiaire de Jorge, p. 127",
         "Bestiary130": "Bestiaire de Jorge, p. 130",
         "Bestiary142": "Bestiaire de Jorge, p. 142",
-        "RitualEquipment": "Livre des règles, p. 106 : équipement rituel"
+        "RitualEquipment": "Livre des règles, p. 106 : équipement rituel",
+        "WildheartFarmPlants": "Contes de Trudvang, p. 54"
       },
       "ExtractType": {
         "Alteration": "Altération",
@@ -1777,7 +1778,10 @@
         "OneD6Minutes": "1d6 minutes",
         "FourMinutes": "4 minutes",
         "OneHour": "1 heure",
-        "SixHours": "6 heures"
+        "SixHours": "6 heures",
+        "OneD4Hours": "1d4 heures",
+        "OneD6Hours": "1d6 heures",
+        "Immediate": "Immédiate"
       },
       "GenericDescription": {
         "Weapon": {
@@ -2656,6 +2660,38 @@
         "Lantern": {
           "Name": "Lanterne",
           "Description": "Une lanterne portable à huile."
+        },
+        "RamslokFlower": {
+          "Name": "Fleur de ramslok",
+          "Description": "Une fleur de ramslok peut fournir une réserve de points de divinité de courte durée.",
+          "Appearance": "Fleur de ramslok récoltée, conditionnée par dose.",
+          "Preparation": "Le MJ détermine le nombre de doses disponibles lors de la récolte.",
+          "Usage": "Consommer une fleur.",
+          "Effect": "Accorde 1d10 points de divinité temporaires (JO 10) pendant 1d6 heures."
+        },
+        "DrutpemmaSap": {
+          "Name": "Sève de drutpemma",
+          "Description": "La sève bleue de drutpemma sert à préparer des pansements.",
+          "Appearance": "Sève bleue de drutpemma.",
+          "Preparation": "Imbiber un pansement d’une dose de sève.",
+          "Usage": "Appliquer une dose de sève sur une blessure.",
+          "Effect": "Rend immédiatement 1d10 points de santé."
+        },
+        "Folfjoskante": {
+          "Name": "Folfjoskante",
+          "Description": "Le folfjoskante jaunit avant maturité puis blanchit. Seul le champignon blanc a un effet.",
+          "Appearance": "Champignon blanc à maturité, jaune avant maturité.",
+          "Preparation": "Récolter le champignon à maturité.",
+          "Usage": "Consommer une dose de champignon mûr.",
+          "Effect": "Augmente la Force d’un degré pendant 1d4 heures, selon la table du sortilège Vigueur."
+        },
+        "Silvervandel": {
+          "Name": "Silvervändeln",
+          "Description": "La silvervändeln ne fleurit qu’au moment de mourir. Sa fleur noire permet de préparer un poison de force 5.",
+          "Appearance": "Fleur noire.",
+          "Preparation": "Test de Savoir-faire (Soins & remèdes, Extraits & poisons) à −10 pour préparer le poison. Le MJ fixe le nombre de doses obtenues.",
+          "Usage": "Appliquer une dose de poison préparé à la victime.",
+          "Effect": "Inflige 1d10 dégâts de poison (JO 10) par heure pendant 1d6 heures. L’armure ne protège pas de ces dégâts."
         }
       },
       "Table": {
@@ -18865,7 +18901,10 @@
         "risk": "{source} : {rolled} sur 1d20 — {outcome}.",
         "createConsumable": "{source} a été créée dans l’inventaire.",
         "repair": "{source} : {amount} VI réparés."
-      }
+      },
+      "RamslokGrant": "{points} points de divinité temporaires pour {hours} h.",
+      "ConsumptionDuration": "Durée : {hours} h.",
+      "TimedDivinity": "Points de divinité temporaires à durée limitée"
     },
     "FatalMagic": {
       "Lethargy": "Léthargie",

@@ -1,3 +1,4 @@
+import {timedDivinityPoints} from "../rules/timed-divinity.mjs";
 import {weaponUseLocked} from '../rules/transformation-profile.mjs';
 import {sacredAffinity,sacredObjectViews,createSacredObjectDialog,removeSacredObject} from '../sacred-objects.mjs';
 import {bindNoajRelic,relicTabletView} from '../noaj-relics.mjs';
@@ -501,6 +502,7 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
         unassigned: abilities.filter(item => !catalogItemIds.has(item.id) && !knownCatalogIds.has(item.system.catalogId)).map(decorate)
       };
     });
+    context.timedDivinity = timedDivinityPoints(this.actor);
     const tablets = this.actor.items.filter(item => item.type === "tablet");
     // Sheet-local NPC edit mode (creation-mode style): view mode rolls only, edit
     // mode unlocks all mutating controls. Stored on the instance like _treeState —
@@ -519,7 +521,7 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       const hasPowers = tablets.some(item => item.system.tabletType === "holy") || this.actor.items.some(item => item.type === "divineFeat");
       context.npcHasVitner = hasSpells || Boolean(this.actor.selectedVitnerType) || this.actor.unlimitedVitner || Number(this.actor.system.resources.vitner.max) > 0;
       context.npcHasDivinity = hasPowers || Boolean(this.actor.selectedReligion) || Number(this.actor.system.resources.divinity.max) > 0
-        || Number(this.actor.system.resources.divinity.temporary) > 0;
+        || Number(this.actor.system.resources.divinity.temporary) > 0 || context.timedDivinity > 0;
       context.needsInnateMagic = (hasSpells && !(level("vitnerShaping") > 0 && ["galding", "sejding", "vyrding"].some(id => level(id) > 0)))
         || (hasPowers && !(level("invoke") > 0 && Object.values(TRUDVANG.religions).some(religion => level(religion.specialty) > 0)));
       context.npcHealthRange = npcHealthRange(this.actor);

@@ -1,5 +1,7 @@
 /** FR Livre des règles pp.130–135; Bestiaire pp.24,73,118,142.
  * Structure only: descriptions and names remain in the language catalogues. */
+import {changesFromRules} from "./effect-rule-changes.mjs";
+
 const change=(key,value,type="add")=>({key:`system.${key}`,value:String(value),type,phase:"initial"});
 const roll=(key,value)=>change(`modifiers.rolls.${key}`,value);
 const profile=(key,value)=>change(`transformation.${key}`,JSON.stringify(value),"override");
@@ -20,6 +22,14 @@ export const EXTRACT_EFFECTS={
  Tungelin:{seconds:86400,stages:[6,4,2,0].map(hours=>row([],{policy:{sleepHours:hours}}))},
  WoundBalm:{seconds:86400,stages:[row(),...[1,2,3].map((n,i)=>row([change("modifiers.recovery",n),roll("movementActions",[-2,-5,-10][i])]))]}
 };
+// Contes de Trudvang, p. 54. These doses have a fixed effect rather than efficacy stages.
+export const FIXED_EXTRACTS = {
+  RamslokFlower: {hours: "1d6", divinity: "1d10x>=10"},
+  DrutpemmaSap: {operations: [{operation: "heal", formula: "1d10"}]},
+  Folfjoskante: {hours: "1d4", changes: changesFromRules({traits: [{trait: "strength", method: "degrees", value: 1}]})},
+  Silvervandel: {hours: "1d6", statuses: ["poison"], periodic: [tick(3600, "damage", "1d10x>=10")]}
+};
+
 export const CONSUMABLE_EFFECTS={
  FreshVidrjotunSap:[{operation:"heal",formula:"1d10x>=6"}],
  HardenedVidrjotunSap:[{operation:"heal",formula:"1d10x>=8"}],

@@ -1,4 +1,5 @@
 import {consumeInventoryItem,isConsumable} from './consumables.mjs';
+import {isFixedExtract} from './consumable-effects.mjs';
 import {promptExtractStageRoll} from './extract-roll.mjs';
 import {TRUDVANG} from './config.mjs';
 const CHANNEL='system.trudvang-chronicles',jobs=new Map(),replies=new Map();let registered=false;
@@ -13,8 +14,9 @@ export async function consumeSharedItemOnGM(payload,{local=false}={}){
   if(!user?.active||!canConsumeSharedItem(item,user))return {status:'denied'};
   if(target?.documentName!=='Actor'||target.inCompendium)return {status:'unavailable'};
   if(local&&(!item.actor.isOwner||!target.isOwner))return {status:'noGM'};
-  if(item.type==='potion'&&!Object.hasOwn(TRUDVANG.traits,payload.traitKey))return {status:'denied'};
-  const used=await consumeInventoryItem(item,target,{inventoryActor:item.actor,extractChoice:item.type==='potion'?{traitKey:payload.traitKey}:null});
+  const stagedExtract = item.type==='potion' && !isFixedExtract(item);
+  if(stagedExtract&&!Object.hasOwn(TRUDVANG.traits,payload.traitKey))return {status:'denied'};
+  const used=await consumeInventoryItem(item,target,{inventoryActor:item.actor,extractChoice:stagedExtract?{traitKey:payload.traitKey}:null});
   return {status:used?'ok':'unavailable'};
  });
  jobs.set(payload.itemUuid,job);try{return await job;}finally{if(jobs.get(payload.itemUuid)===job)jobs.delete(payload.itemUuid);}
@@ -26,7 +28,7 @@ export async function requestSharedConsumption(item){
  if(!targets.length){ui.notifications.warn(game.i18n.localize('TRUDVANG.Warning.NoEffectTarget'));return null;}
  for(const target of targets){
   let traitKey;
-  if(item.type==='potion'){
+  if(item.type==='potion' && !isFixedExtract(item)){
    const choice=await promptExtractStageRoll({actor:target,strength:Number(item.system.strength||0),title:game.i18n.format('TRUDVANG.Extract.UseTitle',{item:item.name,actor:target.name}),prompt:game.i18n.format('TRUDVANG.Extract.UsePrompt',{strength:Number(item.system.strength||0)})});
    if(!choice)break;traitKey=choice.traitKey;
   }

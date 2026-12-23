@@ -1761,7 +1761,8 @@
         "Bestiary127": "Jörgi’s Bestiary, p. 127",
         "Bestiary130": "Jörgi’s Bestiary, p. 130",
         "Bestiary142": "Jörgi’s Bestiary, p. 142",
-        "RitualEquipment": "Game Master’s Guide, Quality: ritual equipment"
+        "RitualEquipment": "Game Master’s Guide, Quality: ritual equipment",
+        "WildheartFarmPlants": "Wildheart (the undead farmer)"
       },
       "ExtractType": {
         "Alteration": "Alteration",
@@ -1777,7 +1778,10 @@
         "OneD6Minutes": "1d6 minutes",
         "FourMinutes": "4 minutes",
         "OneHour": "1 hour",
-        "SixHours": "6 hours"
+        "SixHours": "6 hours",
+        "OneD4Hours": "1d4 hours",
+        "OneD6Hours": "1d6 hours",
+        "Immediate": "Immediate"
       },
       "GenericDescription": {
         "Weapon": {
@@ -2656,6 +2660,38 @@
         "Lantern": {
           "Name": "Lantern",
           "Description": "A portable oil lantern."
+        },
+        "RamslokFlower": {
+          "Name": "Ramslok Flower",
+          "Description": "A ramslok flower can provide a short-lived reserve of divinity points.",
+          "Appearance": "A harvested ramslok flower, portioned by dose.",
+          "Preparation": "The GM determines how many doses are available when harvesting.",
+          "Usage": "Consume one flower.",
+          "Effect": "Grants 1d10 temporary divinity points (OR 10) for 1d6 hours."
+        },
+        "DrutpemmaSap": {
+          "Name": "Drutpemma Sap",
+          "Description": "Blue drutpemma sap can be used to prepare dressings.",
+          "Appearance": "Blue drutpemma sap.",
+          "Preparation": "Soak a dressing in one dose of sap.",
+          "Usage": "Apply one dose of sap to a wound.",
+          "Effect": "Immediately restores 1d10 Body Points."
+        },
+        "Folfjoskante": {
+          "Name": "Folfjoskanting",
+          "Description": "Folfjoskanting is yellow before ripening, then turns white. Only the white mushroom has an effect.",
+          "Appearance": "The mushroom is white when ripe and yellow beforehand.",
+          "Preparation": "Harvest the mushroom when ripe.",
+          "Usage": "Consume one dose of ripe mushroom.",
+          "Effect": "Increases Strength by one step for 1d4 hours, using the Vigor spell’s progression table."
+        },
+        "Silvervandel": {
+          "Name": "Silvervender",
+          "Description": "Silvervender blooms only as the plant dies. Its black flower can be used to prepare a potency 5 poison.",
+          "Appearance": "A black flower.",
+          "Preparation": "Make a Care (Healing and Drugs, Extracts and Potions) test at −10 to prepare the poison. The GM determines how many doses are produced.",
+          "Usage": "Use one dose of prepared poison on the victim.",
+          "Effect": "Deals 1d10 poison damage (OR 10) each hour for 1d6 hours. Armor does not protect against this damage."
         }
       },
       "Table": {
@@ -18865,7 +18901,10 @@
         "risk": "{source}: {rolled} on 1d20 — {outcome}.",
         "createConsumable": "{source} was created in the inventory.",
         "repair": "{source}: {amount} BV repaired."
-      }
+      },
+      "RamslokGrant": "{points} temporary divinity points for {hours} h.",
+      "ConsumptionDuration": "Duration: {hours} h.",
+      "TimedDivinity": "Time-limited temporary divinity points"
     },
     "FatalMagic": {
       "Lethargy": "Lethargy",

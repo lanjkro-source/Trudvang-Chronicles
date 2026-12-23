@@ -25,6 +25,7 @@ import {customTabletPower,customTabletChild} from "../rules/custom-tablet.mjs";
 import {itemEffectEditState,intrinsicItemSheetUpdate,itemProtectionModifiers} from "../rules/item-magic.mjs";
 import {ITEM_QUALITIES,itemQuality,intrinsicQualityUpdate} from "../rules/item-quality.mjs";
 import {configureNoajRelic,relicItemView,restoreNoajRelic} from "../noaj-relics.mjs";
+import {isFixedExtract} from "../consumable-effects.mjs";
 
 const isCustomTablet = item => item.type === "tablet" && !TABLET_BY_ID.has(item.system.catalogId || item.getFlag?.("trudvang-chronicles", "catalogId"));
 
@@ -109,6 +110,7 @@ export class TrudvangItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.item = this.item;
+    context.fixedExtract = isFixedExtract(this.item);
     context.noajRelic=relicItemView(this.item);
     context.canConfigureNoajRelic=this.isEditable&&this.item.type==="gear"&&
       this.item.isOwner&&!this.item.system.consumable&&!this.item.system.sacred?.enabled;

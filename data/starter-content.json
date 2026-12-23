@@ -2725,6 +2725,63 @@
       }
     },
     {
+      "nameKey": "TRUDVANG.Content.Item.RamslokFlower.Name",
+      "type": "potion",
+      "img": "icons/consumables/plants/leaf-lobed-full-green.webp",
+      "folder": "extracts",
+      "system": {
+        "consequenceId": "RamslokFlower",
+        "effectKey": "TRUDVANG.Content.Item.RamslokFlower.Effect",
+        "sourceKey": "TRUDVANG.Content.Source.WildheartFarmPlants",
+        "applicationKey": "TRUDVANG.Content.ExtractType.Alteration",
+        "durationKey": "TRUDVANG.Content.Duration.OneD6Hours",
+        "quantity": 1
+      }
+    },
+    {
+      "nameKey": "TRUDVANG.Content.Item.DrutpemmaSap.Name",
+      "type": "potion",
+      "img": "icons/consumables/potions/bottle-bulb-corked-green.webp",
+      "folder": "extracts",
+      "system": {
+        "consequenceId": "DrutpemmaSap",
+        "effectKey": "TRUDVANG.Content.Item.DrutpemmaSap.Effect",
+        "sourceKey": "TRUDVANG.Content.Source.WildheartFarmPlants",
+        "applicationKey": "TRUDVANG.Content.ExtractType.Healing",
+        "durationKey": "TRUDVANG.Content.Duration.Immediate",
+        "quantity": 1
+      }
+    },
+    {
+      "nameKey": "TRUDVANG.Content.Item.Folfjoskante.Name",
+      "type": "potion",
+      "img": "icons/consumables/plants/mushroom-capped-white-red.webp",
+      "folder": "extracts",
+      "system": {
+        "consequenceId": "Folfjoskante",
+        "effectKey": "TRUDVANG.Content.Item.Folfjoskante.Effect",
+        "sourceKey": "TRUDVANG.Content.Source.WildheartFarmPlants",
+        "applicationKey": "TRUDVANG.Content.ExtractType.Alteration",
+        "durationKey": "TRUDVANG.Content.Duration.OneD4Hours",
+        "quantity": 1
+      }
+    },
+    {
+      "nameKey": "TRUDVANG.Content.Item.Silvervandel.Name",
+      "type": "potion",
+      "img": "icons/consumables/plants/leaf-lobed-full-green.webp",
+      "folder": "extracts",
+      "system": {
+        "consequenceId": "Silvervandel",
+        "effectKey": "TRUDVANG.Content.Item.Silvervandel.Effect",
+        "sourceKey": "TRUDVANG.Content.Source.WildheartFarmPlants",
+        "applicationKey": "TRUDVANG.Content.ExtractType.Poison",
+        "strength": 5,
+        "durationKey": "TRUDVANG.Content.Duration.OneD6Hours",
+        "quantity": 1
+      }
+    },
+    {
       "nameKey": "TRUDVANG.Content.Item.DragonBlood.Name",
       "type": "potion",
       "img": "icons/svg/blood.svg",

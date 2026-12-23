@@ -1,3 +1,4 @@
+import {timedDivinityPoints} from "./timed-divinity.mjs";
 import {castingCooldownRemaining} from './mobility-effects.mjs';
 import {TRUDVANG} from "../config.mjs";
 import {TABLET_BY_ID} from "../tablet-catalog.mjs";
@@ -54,7 +55,7 @@ export function spellAvailability(actor,item,{sealed=false}={}){
  if(!sealed&&!divine&&item.system.spellType==="lasting"&&activeSpellInstances(actor).length>=actor.activeSpellLimit)return deny("TRUDVANG.Warning.ActiveSpellLimit");
  const cost=Number(item.system.cost??TRUDVANG.spellCosts[item.system.level]??0);
  const resource=actor.system.resources?.[divine?"divinity":"vitner"]??{};
- const available=Number(resource.current??resource.value??0)+(divine?Number(resource.temporary||0):0);
+ const available=Number(resource.current??resource.value??0)+(divine ? Number(resource.temporary || 0) + timedDivinityPoints(actor) : 0);
  if(cost>available&&!(actor.unlimitedVitner&&!divine)){
   if(divine||actor.fatalVitnerState?.depleted)return deny("TRUDVANG.Warning.NotEnoughPower");
   const body=actor.system.resources?.body??{};

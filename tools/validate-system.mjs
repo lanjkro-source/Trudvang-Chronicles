@@ -1,6 +1,7 @@
 import {existsSync, readFileSync, readdirSync, statSync} from "node:fs";
 import {join, relative} from "node:path";
 import {spawnSync} from "node:child_process";
+import {FIXED_EXTRACTS} from "../modules/rules/consumable-effects.mjs";
 
 const root = process.cwd();
 const failures = [];
@@ -158,7 +159,9 @@ for (const key of collectKeyFields(content)) {
 // Every extract field is displayed on the sheet or in the use result, including old inventory copies.
 for (const extract of (content.items || []).filter(item => item.type === "potion")) {
   const id = extract.nameKey.split(".").at(-2);
-  for (const field of ["Description", "Appearance", "Preparation", "Usage", "Effect", "Mild", "Moderate", "Strong", "Total"]) {
+  const fields = ["Description", "Appearance", "Preparation", "Usage", "Effect"];
+  if (!Object.hasOwn(FIXED_EXTRACTS, extract.system?.consequenceId)) fields.push("Mild", "Moderate", "Strong", "Total");
+  for (const field of fields) {
     const englishText = language.TRUDVANG?.Content?.Item?.[id]?.[field];
     const frenchText = french.TRUDVANG?.Content?.Item?.[id]?.[field];
     if (!englishText || !frenchText) failures.push(`Missing bilingual ${field} for extract ${id}.`);

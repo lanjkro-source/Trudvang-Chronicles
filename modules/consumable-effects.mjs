@@ -1,4 +1,4 @@
-import {EXTRACT_EFFECTS,CONSUMABLE_EFFECTS} from "./rules/consumable-effects.mjs";
+import {EXTRACT_EFFECTS,CONSUMABLE_EFFECTS,FIXED_EXTRACTS} from "./rules/consumable-effects.mjs";
 import {executeConsequences,createConsequenceEffect} from "./consequences.mjs";
 import {activeConjuredConsumable} from './conjured-consumables.mjs';
 const SCOPE="trudvang-chronicles",levels=["Mild","Moderate","Strong","Total"];
@@ -6,6 +6,9 @@ const localize=key=>game.i18n.localize(key);
 const testViews=tests=>tests.map(t=>({...t,action:t.actionKey?localize(t.actionKey):t.action}));
 export function consumableEffectId(item){
  return item.system?.consequenceId||item.getFlag?.(SCOPE,"starterId")?.split(".").at(-1)||item.flags?.[SCOPE]?.starterId?.split(".").at(-1)||"";
+}
+export function isFixedExtract(item) {
+ return item.type === "potion" && Object.hasOwn(FIXED_EXTRACTS, consumableEffectId(item));
 }
 export async function applyConsumableConsequences(item,actor,{stage=null,durationRoll=null}={}){
  const id=consumableEffectId(item),rows=[],rolls=[],effects=[],tests=[];
@@ -15,6 +18,25 @@ export async function applyConsumableConsequences(item,actor,{stage=null,duratio
   const payload=activeConjuredConsumable(item);
   if(payload)await execute(payload.operations);
   return {rows,rolls,effects,tests:[],description:payload?'':localize('TRUDVANG.ConjuredConsumable.Inert')};
+ }
+ const fixed = Object.hasOwn(FIXED_EXTRACTS,id) ? FIXED_EXTRACTS[id] : null;
+ if (fixed) {
+  await execute(fixed.operations ?? []);
+  if (!fixed.hours) return {rows,rolls,effects,tests,description:""};
+  const duration = await new Roll(fixed.hours).evaluate();
+  const hours = Number(duration.total);
+  rolls.push(duration);
+  const grant = fixed.divinity ? await new Roll(fixed.divinity).evaluate() : null;
+  if (grant) rolls.push(grant);
+  const flags = grant ? {[SCOPE]:{timedDivinity:Number(grant.total)}} : {};
+  const suffix = grant ? ":" + foundry.utils.randomID() : "";
+  const description = String(item.system.effect || "").trim();
+  const effect = await createConsequenceEffect(actor,{name,img,description,flags,stackId:"consumable:" + id + suffix,
+   stages:[{seconds:hours*3600,changes:fixed.changes,statuses:fixed.statuses,periodic:fixed.periodic}]});
+  if (effect) effects.push(effect);
+  const notice = grant ? game.i18n.format("TRUDVANG.Consequence.RamslokGrant",{points:grant.total,hours})
+   : game.i18n.format("TRUDVANG.Consequence.ConsumptionDuration",{hours});
+  return {rows,rolls,effects,tests,description:notice};
  }
  await execute(CONSUMABLE_EFFECTS[id]??[]);
  if(id==="MinokksHeart"){

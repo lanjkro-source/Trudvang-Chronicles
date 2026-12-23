@@ -9,6 +9,7 @@ import { PALETTES } from "./palette.mjs";
 import {initializeNpcCombatKnowledge, initializeNpcInventory, isNpcEquipment, resolveNpcSkillTreeSync} from "./npc-inventory.mjs";
 import {OVERLOAD_ID} from "./rules/carrying-load.mjs";
 import {isGradedState} from "./rules/effect-stacking.mjs";
+import {FIXED_EXTRACTS} from "./rules/consumable-effects.mjs";
 
 // TEMPORARY WORLD MIGRATION — version 51 replays the starter import in worlds whose
 // `starterContentVersion` was recorded by the broken v0.92.3 import: it queried the bestiary
@@ -50,7 +51,8 @@ import {isGradedState} from "./rules/effect-stacking.mjs";
 // TEMPORARY WORLD MIGRATION — version 73 imports the torch and lantern in existing worlds.
 // Version 79 refreshes official art on starter weapon/shield copies in existing worlds.
 // Version 80 corrects the hunting kit image rule colliding with Hunting Bow.
-const CONTENT_VERSION = 80;
+// TEMPORARY WORLD MIGRATION — version 81 installs the Wildheart farm extracts.
+const CONTENT_VERSION = 81;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -1407,8 +1409,9 @@ export async function importStarterContent({force = false} = {}) {
     const importedLocale = String(game.settings.get(SYSTEM_ID, "starterContentLocale") || "");
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
-    // TEMPORARY WORLD MIGRATION — versions 74–79 need only updated journals (74–75), group, overload, starter scenes and equipment art.
-    const partialUpdate = !force && [74, 75, 76, 77, 78, 79].includes(installed) && CONTENT_VERSION === 80 && importedLocale === currentLocale;
+    // TEMPORARY WORLD MIGRATION — version 80 needs only the farm extracts. Versions 74–79 also need the previous partial update.
+    const partialUpdate = !force && installed >= 74 && installed <= 80 && CONTENT_VERSION === 81 && importedLocale === currentLocale;
+    const extractsOnly = partialUpdate && installed === 80;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
     if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
@@ -1428,12 +1431,20 @@ export async function importStarterContent({force = false} = {}) {
 
     const folders = {};
     // TEMPORARY WORLD MIGRATION — keep the active scene and other installed content for this narrow update.
-    const folderEntries = Object.entries(source.folders).filter(([slug]) => !partialUpdate
-      || ["characters", "gmItems", "gmNature", "weaponsLight", "weaponsHeavy", "weaponsTwoHanded", "weaponsRanged", "shields"].includes(slug));
+    const legacyFolders = ["characters", "gmItems", "gmNature", "weaponsLight", "weaponsHeavy", "weaponsTwoHanded", "weaponsRanged", "shields"];
+    const folderEntries = Object.entries(source.folders).filter(([slug]) => !partialUpdate || slug === "extracts"
+      || !extractsOnly && legacyFolders.includes(slug));
     for (const [slug, config] of folderEntries) folders[slug] = await upsertFolder(slug, config, translationsByKey.get(config.nameKey), config.parent ? folders[config.parent] : undefined);
     if (partialUpdate) {
+      const farmExtracts = source.items.filter(item => Object.hasOwn(FIXED_EXTRACTS, item.system?.consequenceId));
+      if (extractsOnly) {
+        await upsertBaseItems({...source, items: farmExtracts}, folders, translationsByKey, {prune: false});
+        await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
+        return true;
+      }
       if (installed < 76) await refreshCreationJournalPages(installed === 74 ? ["archetypes", "religions"] : ["archetypes"]);
-      const newContent = {...source, items: source.items.filter(item => item.system?.catalogId === OVERLOAD_ID || ["weapon", "shield"].includes(item.type)),
+      const legacyItems = source.items.filter(item => item.system?.catalogId === OVERLOAD_ID || ["weapon", "shield"].includes(item.type));
+      const newContent = {...source, items: [...legacyItems, ...farmExtracts],
         actors: source.actors.filter(actor => actor.type === "group")};
       await upsertBaseItems(newContent, folders, translationsByKey, {prune: false});
       await upsertActors(newContent, folders, translationsByKey);

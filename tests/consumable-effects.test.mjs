@@ -4,15 +4,17 @@ import test from "node:test";
 const locales=Object.fromEntries(["fr","en"].map(l=>[l,JSON.parse(readFileSync(new URL(`../lang/${l}.json`,import.meta.url),"utf8"))]));
 const get=(o,p)=>p.split(".").reduce((v,k)=>v?.[k],o);
 const set=(o,p,v)=>{const parts=p.split("."),last=parts.pop();const parent=parts.reduce((v,k)=>v[k]??={},o);parent[last]=v?.replaceValue??v;};
-const cards=[],messages=[],formulas=[];let results=[];
-globalThis.foundry={applications:{handlebars:{renderTemplate:async(path,data)=>{cards.push({path,data});return "card";}}},documents:{ActiveEffect:{implementation:{getEffectStart:()=>({time:game.time.worldTime})}}},data:{operators:{ForcedReplacement:{create:v=>({replaceValue:v})}}}};
+const cards=[],messages=[],formulas=[];let results=[],nextId=0;
+globalThis.foundry={utils:{randomID:()=>String(++nextId)},applications:{handlebars:{renderTemplate:async(path,data)=>{cards.push({path,data});return "card";}}},documents:{ActiveEffect:{implementation:{getEffectStart:()=>({time:game.time.worldTime})}}},data:{operators:{ForcedReplacement:{create:v=>({replaceValue:v})}}}};
 globalThis.document={createElement:()=>({set textContent(v){this.value=String(v).replaceAll("<","&lt;");},get innerHTML(){return this.value;}})};
 globalThis.game={time:{worldTime:0},i18n:{lang:"fr",localize:key=>get(locales[game.i18n.lang],key)??key,format:(key,args)=>String(get(locales[game.i18n.lang],key)??key).replace(/\{(\w+)\}/g,(_,k)=>args[k]??"")}};
 globalThis.ChatMessage={getSpeaker:({actor})=>({actor:actor.id}),create:async data=>{messages.push(data);return data;}};
 globalThis.Roll=class{constructor(formula){this.formula=formula;formulas.push(formula);}async evaluate(){this.total=results.shift()??2;return this;}};
 const {executeConsequences,createConsequenceEffect,processConsequenceEffects}=await import("../modules/consequences.mjs");
 const {applyConsumableConsequences}=await import("../modules/consumable-effects.mjs");
-const {EXTRACT_EFFECTS,consumablePolicy}=await import("../modules/rules/consumable-effects.mjs");
+const {EXTRACT_EFFECTS,FIXED_EXTRACTS,consumablePolicy}=await import("../modules/rules/consumable-effects.mjs");
+const {transformationProfile}=await import("../modules/rules/transformation-profile.mjs");
+const {timedDivinityPoints,spendTimedDivinity}=await import("../modules/rules/timed-divinity.mjs");
 const {consumeInventoryItem}=await import("../modules/consumables.mjs");
 const {ruleTestsForDocument,annotateRuleTestDescription}=await import("../modules/rule-tests.mjs");
 const {TRANSFORMATION_TEMPLATES}=await import("../modules/transformation-data.mjs");
@@ -20,12 +22,12 @@ function actor(){
  const a={id:"a",uuid:"Actor.a",name:"A",documentName:"Actor",type:"character",isOwner:true,effects:[],items:[],system:{resources:{body:{current:10,value:10,max:100},fear:{current:12,value:12,max:50},vitner:{current:0,value:0,max:20}},modifiers:{}},allApplicableEffects(){return this.effects;}};
  a._source={system:structuredClone(a.system)};
  a.update=async data=>{for(const[k,v]of Object.entries(data)){set(a,k,v);set(a._source,k,v);if(k==="system.resources.body.value")a.system.resources.body.current=v;if(k==="system.resources.fear.value")a.system.resources.fear.current=v;if(k==="system.resources.vitner.value")a.system.resources.vitner.current=v;}};
- a.createTrudvangEffect=async data=>{let e=a.effects.find(e=>e.system.stackId===data.system.stackId);if(e){Object.assign(e,structuredClone(data));return e;}e={...structuredClone(data),parent:a};e.update=async data=>{for(const[k,v]of Object.entries(data))set(e,k,v);};e.delete=async()=>{a.effects.splice(a.effects.indexOf(e),1);e.deleted=true;};a.effects.push(e);return e;};
+ a.createTrudvangEffect=async data=>{let e=a.effects.find(e=>e.system.stackId===data.system.stackId);if(e){Object.assign(e,structuredClone(data));return e;}e={...structuredClone(data),parent:a,id:foundry.utils.randomID()};e.update=async data=>{for(const[k,v]of Object.entries(data))set(e,k,v);};e.delete=async()=>{a.effects.splice(a.effects.indexOf(e),1);e.deleted=true;};a.effects.push(e);return e;};
  a.deleteEmbeddedDocuments=async(type,ids)=>{a.items=a.items.filter(i=>!ids.includes(i.id));};
- a.updateEmbeddedDocuments=async(type,updates)=>{for(const u of updates)for(const[k,v]of Object.entries(u))if(k!=="_id")set(a.items.find(i=>i.id===u._id),k,v);};
+ a.updateEmbeddedDocuments=async(type,updates)=>{for(const u of updates)for(const[k,v]of Object.entries(u))if(k!=="_id")set((type==="ActiveEffect"?a.effects:a.items).find(i=>i.id===u._id),k,v);};
  return a;
 }
-const item=id=>({id,name:id,img:"",type:EXTRACT_EFFECTS[id]?"potion":"gear",system:{consequenceId:id,quantity:1,consumable:true}});
+const item=id=>({id,name:id,img:"",type:(EXTRACT_EFFECTS[id]||FIXED_EXTRACTS[id])?"potion":"gear",system:{consequenceId:id,quantity:1,consumable:true}});
 test("Breath of Gave heals on each elapsed minute, including the last, and never replays",async()=>{
  const a=actor(),p=TRANSFORMATION_TEMPLATES["holy-tenetnid-tablet-of-grace:breath-of-gave:6#effect"].periodic;
  const e=await createConsequenceEffect(a,{name:"Breath",stackId:"breath",stages:[{seconds:180,periodic:[{interval:p.interval,operations:[{operation:p.operation,formula:String(p.amount)}]}]}]});
@@ -63,6 +65,45 @@ test("all twelve extracts create selected-to-mild stages with equal durations an
   assert.equal(clock.stages.length,3,id);assert.ok(clock.stages.every(s=>s.seconds===clock.stages[0].seconds),id);
   assert.equal(effect.description,game.i18n.localize(`TRUDVANG.Content.Item.${id}.Strong`));assert.ok(clock.stages.every(s=>!s.description.startsWith("TRUDVANG.")));
  }
+});
+test("farm sap uses one dose and heals immediately without an efficacy roll",async()=>{
+ const a=actor(),sap=item("DrutpemmaSap");sap.system.quantity=2;a.items=[sap];results=[7];formulas.length=0;
+ await consumeInventoryItem(sap,a);
+ assert.equal(sap.system.quantity,1);assert.equal(a.system.resources.body.current,17);
+ assert.deepEqual(formulas,["1d10"]);assert.equal(a.effects.length,0);
+});
+test("folfjoskante uses the Vigor trait steps and expires on its rolled hour",async()=>{
+ const a=actor(),mushroom=item("Folfjoskante");a.items=[mushroom];game.time.worldTime=0;results=[3];
+ await consumeInventoryItem(mushroom,a);
+ assert.equal(a.items.length,0);
+ for(const [initial,expected] of [[-4,-2],[0,1],[2,4],[6,8],[8,8]]){
+  a.system.effective={traits:{strength:initial}};
+  assert.equal(transformationProfile(a).traits.strength,expected);
+ }
+ a.system.effective.traits.strength=2;
+ await processConsequenceEffects(a.effects,10800,{announce:false});
+ assert.equal(transformationProfile(a).traits.strength,2);assert.equal(a.effects.length,0);
+});
+test("ramslok grants have separate clocks and the first expiring points are spent first",async()=>{
+ const a=actor(),flower=item("RamslokFlower");flower.system.quantity=2;a.items=[flower];game.time.worldTime=0;
+ a.system.resources.divinity={temporary:4};results=[4,5,1,7];formulas.length=0;
+ await consumeInventoryItem(flower,a);await consumeInventoryItem(flower,a);
+ assert.deepEqual(formulas,["1d6","1d10x>=10","1d6","1d10x>=10"]);
+ assert.equal(a.effects.length,2);assert.equal(timedDivinityPoints(a),12);
+ assert.equal(await spendTimedDivinity(a,6),0);assert.equal(timedDivinityPoints(a),6);
+ game.time.worldTime=3600;
+ await processConsequenceEffects(a.effects,game.time.worldTime,{announce:false});
+ assert.equal(timedDivinityPoints(a),5);assert.equal(a.effects.length,1);
+ assert.equal(await spendTimedDivinity(a,6),1);assert.equal(timedDivinityPoints(a),0);
+ assert.equal(a.system.resources.divinity.temporary,4);game.time.worldTime=0;
+});
+test("prepared silvervender deals open-roll poison damage every hour until it expires",async()=>{
+ const a=actor(),poison=item("Silvervandel");a.items=[poison];a.system.protection=99;game.time.worldTime=0;
+ results=[2,3,4];formulas.length=0;await consumeInventoryItem(poison,a);
+ assert.equal(a.system.resources.body.current,10);assert.ok(a.effects[0].statuses.includes("poison"));
+ await processConsequenceEffects(a.effects,7200,{announce:false});
+ assert.equal(a.system.resources.body.current,3);assert.equal(a.effects.length,0);
+ assert.deepEqual(formulas,["1d6","1d10x>=10","1d10x>=10"]);
 });
 test("a whole-day jump processes seven Gaveblom ticks across all three stages once, then deletes the effect",async()=>{
  const a=actor();game.time.worldTime=0;results=Array(7).fill(2);

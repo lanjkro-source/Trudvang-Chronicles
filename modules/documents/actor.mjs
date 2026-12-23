@@ -53,6 +53,7 @@ import {auraCasterToken} from "../aura.mjs";
 import {resolveBodyHealth,bodyHealthUpdate,maximumOnlyHealth} from "../rules/body-health.mjs";
 import {effectSource} from "../rules/effect-source.mjs";
 import {consumeInventoryItem, isConsumable} from "../consumables.mjs";
+import {spendTimedDivinity,timedDivinityPoints} from "../rules/timed-divinity.mjs";
 import {consumablePolicy} from "../rules/consumable-effects.mjs";
 
 import {applyRandomTokenName} from "../token-names.mjs";
@@ -1548,7 +1549,7 @@ export class TrudvangActor extends BaseActor {
       return ui.notifications.warn(game.i18n.localize("TRUDVANG.Aura.NoFixedSite"));
     }
     if (trackedPersistent && activeSpellInstances(this).length >= activeSpellLimit) return ui.notifications.warn(game.i18n.localize("TRUDVANG.Warning.ActiveSpellLimit"));
-    const temporaryDivinity = isDivine ? Number(this.system.resources.divinity.temporary || 0) : 0;
+    const temporaryDivinity = isDivine ? Number(this.system.resources.divinity.temporary || 0) + timedDivinityPoints(this) : 0;
     const available = Number(this.system.resources[resource].current ?? this.system.resources[resource].value ?? 0) + temporaryDivinity;
     if (isDivine || this.unlimitedVitner || this.fatalVitnerState?.depleted) {
       if (options.cost > available && !(this.unlimitedVitner && !isDivine)) return ui.notifications.warn(game.i18n.localize("TRUDVANG.Warning.NotEnoughPower"));
@@ -1628,10 +1629,11 @@ export class TrudvangActor extends BaseActor {
       const stored = Number(this._source.system.resources[resource].value || 0);
       if (isDivine) {
         const storedTemporary = Number(this._source.system.resources.divinity.temporary || 0);
-        const temporarySpent = Math.min(storedTemporary, spent);
+        const remainingCost = await spendTimedDivinity(this, spent);
+        const temporarySpent = Math.min(storedTemporary, remainingCost);
         await this.update({
           "system.resources.divinity.temporary": storedTemporary - temporarySpent,
-          "system.resources.divinity.value": Math.max(0, stored - (spent - temporarySpent))
+          "system.resources.divinity.value": Math.max(0, stored - (remainingCost - temporarySpent))
         });
       } else if (!this.unlimitedVitner) await this.update({[`system.resources.${resource}.value`]: Math.max(0, stored - spent)});
     }
