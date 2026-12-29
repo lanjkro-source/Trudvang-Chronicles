@@ -53,7 +53,8 @@ import {FIXED_EXTRACTS} from "./rules/consumable-effects.mjs";
 // Version 80 corrects the hunting kit image rule colliding with Hunting Bow.
 // TEMPORARY WORLD MIGRATION — version 81 installs the Wildheart farm extracts.
 // TEMPORARY WORLD MIGRATION — version 82 repairs the image paths assigned in version 81.
-const CONTENT_VERSION = 82;
+// TEMPORARY WORLD MIGRATION — version 83 extends existing starter lanterns.
+const CONTENT_VERSION = 83;
 const SYSTEM_ID = "trudvang-chronicles";
 const LEGACY_TABLE_KEYS = ["StormlanderMale", "StormlanderFemale", "ExtractEffect", "FearLevel", "StartingExperience", "RandomExtract", "TraitCost", "DisciplineCost", "WeaponDamage", "RaceStats"];
 const REMOVED_STARTER_ITEM_KEYS = new Set([
@@ -496,6 +497,32 @@ export async function syncStarterArmorMaterials(source,translationsByKey){
   const entry=byKey.get(flagOf(item))??byUuid.get(item.getFlag?.('core','sourceId')||item._stats?.compendiumSource)??byName.get(item.name);
   if(entry)await item.update({'system.material':entry.system.material});
  }
+}
+
+// TEMPORARY WORLD MIGRATION — replace only the original 5/7 m pair on
+// recognized starter lanterns, including copies on unlinked scene tokens.
+async function updateStarterLanternRadii(source) {
+  const nameKey = "TRUDVANG.Content.Item.Lantern.Name";
+  const entry = source.items.find(item => item.nameKey === nameKey);
+  if (!entry) return;
+  const key = starterKey(nameKey);
+  const names = (await loadTranslations([nameKey])).get(nameKey);
+  const actors = new Set(game.actors ?? []);
+  for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) if (token.actor) actors.add(token.actor);
+  const worldItems = Array.from(game.items ?? []);
+  const isLantern = item => flagOf(item) === key || (!flagOf(item) && names?.has(item.name));
+  const sources = new Set(worldItems.filter(item => item.type === "gear" && isLantern(item)).map(item => item.uuid));
+  const changes = {"system.lightBright": entry.system.lightBright, "system.lightDim": entry.system.lightDim};
+  const needsUpdate = item => {
+    if (item.type !== "gear" || item.system.lightBright !== 5 || item.system.lightDim !== 7) return false;
+    const origin = item.getFlag("core", "sourceId") || item._stats?.compendiumSource;
+    return isLantern(item) || (origin && sources.has(origin));
+  };
+  for (const item of worldItems.filter(needsUpdate)) await item.update(changes);
+  for (const actor of actors) {
+    const updates = Array.from(actor.items ?? []).filter(needsUpdate).map(item => ({_id: item.id, ...changes}));
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
 }
 
 export async function rebuildTables(source, folders, translationsByKey) {
@@ -1439,14 +1466,21 @@ export async function importStarterContent({force = false} = {}) {
     const currentLocale = activeLanguage();
     if (!force && installed >= CONTENT_VERSION && importedLocale === currentLocale) return false;
     // TEMPORARY WORLD MIGRATION — version 80 needs only the farm extracts. Versions 74–79 also need the previous partial update.
-    const partialUpdate = !force && installed >= 74 && installed <= 81 && CONTENT_VERSION === 82 && importedLocale === currentLocale;
+    const partialUpdate = !force && installed >= 74 && installed <= 81 && importedLocale === currentLocale;
     const extractsOnly = partialUpdate && installed === 80;
+    // TEMPORARY WORLD MIGRATION — version 82 needs only the new lantern ranges.
+    const lanternOnly = !force && installed === 82 && importedLocale === currentLocale;
     if (installed < 62) await migrateEffectReapplicationDefaults();
 
-    if (!partialUpdate) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
+    if (!partialUpdate && !lanternOnly) ui.notifications.info(game.i18n.localize("TRUDVANG.Import.Started"));
     const response = await fetch(`systems/${SYSTEM_ID}/data/starter-content.json`);
     if (!response.ok) throw new Error(`Starter content request failed: ${response.status}`);
     const source = await response.json();
+    if (installed > 0 && installed < 83) await updateStarterLanternRadii(source);
+    if (lanternOnly) {
+      await game.settings.set(SYSTEM_ID, "starterContentVersion", CONTENT_VERSION);
+      return true;
+    }
     // TEMPORARY WORLD MIGRATION — version 81 already contains the four plants. Change only their broken images.
     if (installed > 0 && installed < 82) await repairFarmExtractImages(source);
     if (partialUpdate && installed === 81) {

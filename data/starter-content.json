@@ -3240,8 +3240,8 @@
         "weight": 0.5,
         "value": 0.5,
         "craftMaterial": "hardMaterials",
-        "lightBright": 5,
-        "lightDim": 7
+        "lightBright": 6,
+        "lightDim": 10
       }
     }
   ],

@@ -1,5 +1,9 @@
 # Migrations temporaires des mondes de développement
 
+## Portée de la lanterne — version de contenu 83
+
+`updateStarterLanternRadii()` remplace la portée 5/7 m par 6/10 m sur les lanternes de départ reconnues dans le monde, les inventaires et les jetons non liés. Les portées personnalisées et les autres champs sont conservés. Depuis le palier 82, la migration ne relance pas l’import général. Retirer cette branche et sa fonction après mise à jour des mondes concernés. Conserver les nouvelles valeurs du catalogue.
+
 ## Anciens murs rectangulaires
 
 `spellWallEdges()` dans `modules/rules/spell-walls.mjs` conserve les collisions des rectangles créés avant la pose par blocs. `spellWallCardState()` dans `modules/spell-zones.mjs` considère les anciens rectangles comme déjà entièrement placés. Le rendu du chat ajoute le compteur aux anciennes cartes, ce qui permet de reprendre une pose qui avait échoué. Ces replis sont à retirer lorsque les mondes de développement concernés ont été supprimés.

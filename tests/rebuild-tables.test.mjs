@@ -124,7 +124,7 @@ for (const previousVersion of [74, 75, 76, 80]) test(`version 82 installs shared
       settings.set(key,value);
     }}};
   assert.equal(await importStarterContent(), true);
-  assert.equal(settings.get("starterContentVersion"),82);
+  assert.equal(settings.get("starterContentVersion"),83);
   const plants = new Set(["RamslokFlower","DrutpemmaSap","Folfjoskante","Silvervandel"]);
   const extracts = items.filter(item => plants.has(item.system?.consequenceId));
   assert.equal(extracts.length,4);
@@ -183,8 +183,9 @@ test("version 82 repairs the three default plant icons in existing worlds, inclu
   let version = 81;
   const data = JSON.parse(readFileSync(new URL("../data/starter-content.json", import.meta.url), "utf8"));
   globalThis.fetch = async path => {
-    assert.ok(path.endsWith("/data/starter-content.json"));
-    return {ok:true, json:async () => data};
+    const relative = path.split("/").slice(2).join("/");
+    return {ok:true, json:async () => relative === "data/starter-content.json" ? data :
+      JSON.parse(readFileSync(new URL(`../${relative}`, import.meta.url), "utf8"))};
   };
   globalThis.ui = {notifications:{error:() => assert.fail("Plant icon repair failed")}};
   globalThis.game = {
@@ -194,12 +195,61 @@ test("version 82 repairs the three default plant icons in existing worlds, inclu
       async set(_scope,key,value) { assert.equal(key, "starterContentVersion"); version = value; }}
   };
   assert.equal(await importStarterContent(), true);
-  assert.equal(version, 82);
+  assert.equal(version, 83);
   for (const item of [world, silver, mushroom]) {
     const reference = data.items.find(entry => entry.system?.consequenceId === item.id);
     assert.equal(item.img, reference.img);
     assert.equal(item.system.quantity, 7);
   }
   assert.equal(custom.img, "custom/plant.webp");
+  assert.equal(await importStarterContent(), false);
+});
+
+test("version 83 extends starter lanterns in the world and inventories while preserving custom ranges", async t => {
+  const previous = Object.fromEntries(["game", "fetch", "ui"].map(key => [key, globalThis[key]]));
+  t.after(() => Object.assign(globalThis, previous));
+  const lanternKey = "TRUDVANG.Content.Item.Lantern";
+  function gear(id, name, lightBright, lightDim, flags = {}) {
+    return {
+      id, name, uuid: `Item.${id}`, type: "gear",
+      system: {lightBright, lightDim},
+      getFlag: (scope, key) => flags[scope]?.[key]
+    };
+  }
+  const world = gear("world", "Lanterne du comptoir", 5, 7, {"trudvang-chronicles": {starterId: lanternKey}});
+  const torch = gear("torch", "Torche", 3, 5);
+  const copy = gear("copy", "Lanterne de voyage", 5, 7, {core: {sourceId: world.uuid}});
+  const custom = gear("custom", "Lanterne", 6, 8);
+  const tokenLantern = gear("token", "Lantern", 5, 7);
+  const other = gear("other", "Lampe", 5, 7);
+  const updateRanges = (item, changes) => {
+    assert.deepEqual(changes, {"system.lightBright": 6, "system.lightDim": 10});
+    item.system = {lightBright: changes["system.lightBright"], lightDim: changes["system.lightDim"]};
+  };
+  world.update = async changes => updateRanges(world, changes);
+  function inventory(items) {
+    return {items, async updateEmbeddedDocuments(type, updates) {
+      assert.equal(type, "Item");
+      for (const {_id, ...changes} of updates) updateRanges(items.find(item => item.id === _id), changes);
+    }};
+  }
+  let version = 82;
+  globalThis.fetch = async url => {
+    const relative = url.split("/").slice(2).join("/");
+    return {ok: true, json: async () => JSON.parse(readFileSync(new URL(`../${relative}`, import.meta.url), "utf8"))};
+  };
+  globalThis.ui = {notifications: {error: () => assert.fail("Lantern range migration failed")}};
+  globalThis.game = {
+    items: [world, torch], actors: [inventory([copy, custom, other])],
+    scenes: [{tokens: [{actor: inventory([tokenLantern])}]}], i18n: {lang: "fr", localize: key => key},
+    settings: {get: (_scope, key) => key === "starterContentVersion" ? version : "fr",
+      async set(_scope, key, value) { assert.equal(key, "starterContentVersion"); version = value; }}
+  };
+  assert.equal(await importStarterContent(), true);
+  assert.equal(version, 83);
+  for (const item of [world, copy, tokenLantern]) assert.deepEqual(item.system, {lightBright: 6, lightDim: 10});
+  assert.deepEqual(custom.system, {lightBright: 6, lightDim: 8});
+  assert.deepEqual(torch.system, {lightBright: 3, lightDim: 5});
+  assert.deepEqual(other.system, {lightBright: 5, lightDim: 7});
   assert.equal(await importStarterContent(), false);
 });
