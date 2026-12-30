@@ -8,6 +8,8 @@ const profile=(key,value)=>change(`transformation.${key}`,JSON.stringify(value),
 const tick=(interval,operation,formula)=>({interval,operations:[{operation,formula,damageType:"poison",ignoreArmor:true}]});
 const row=(changes=[],extra={})=>({changes,...extra});
 export const EXTRACT_EFFECTS={
+ DragonRosePoison:{seconds:3600,stages:[-1,-3,-5,-10].map((penalty,index)=>row([roll("allActions",penalty)],{statuses:["poison"],
+   onEnter:index?[{operation:"damage",formula:index===1?"1d3":"1d6",damageType:"poison",ignoreArmor:true}]:[]}))},
  Argmurkla:{seconds:"1d6",scale:5,stages:[row([roll("attack",1)]),row([change("effective.traits.strength",1,"upgrade"),roll("attack",1),roll("parry",-1)]),row([change("effective.traits.strength",2,"upgrade"),roll("attack",1),roll("parry",-1)]),row([change("effective.traits.strength",4,"upgrade"),roll("attack",2),roll("parry",-2)])]},
  Draugvatten:{seconds:7200,stages:[1,2,4].map((notice,degree)=>row(degree ? [change("effective.traits.psyche",degree,"upgrade"),change("effective.traits.intelligence",degree,"upgrade")] : [], {policy:{notice}})).concat(row([],{policy:{forbidActions:true}}))},
  DragonBlood:{seconds:86400,stages:[2,4,8,12].map(n=>row([change("modifiers.protection",n)]))},

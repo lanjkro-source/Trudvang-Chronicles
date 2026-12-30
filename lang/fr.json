@@ -1903,6 +1903,14 @@
         "LargeMetalShield": "Boucliers Les boucliers sont des objets spécialement conçus pour parer les attaques. Ils sont particulièrement utiles car, contrairement aux armes, il suffit d’avoir le premier niveau de la spécialité Porteur de bouclier (compétence Combat) pour ignorer le malus de -15 dû à la main de bouclier dès lors qu’on utilise un bouclier pour parer. Les attaques réalisées avec un bouclier n’infligent que 1d10 points de dégâts, et la spécialité Porteur de bouclier n’ajoute pas de bonus à l’attaque. Les boucliers de base sont simples, fabriqués avec du bois, et ne peuvent résister aux dégâts infligés par certaines armes. De ce fait, des guerriers bien préparés apportent plus d’un bouclier avec eux lorsqu’ils s’attendent à des batailles. Quel que soit le matériau dont ils sont faits (cf. ci-contre), les boucliers ont le même poids car dès lors qu’ils sont faits de métal, ils sont plus fins."
       },
       "Item": {
+        "DragonRosePoison": {
+          "Name": "Poison de rose dragon",
+          "Duration": "1 heure",
+          "Mild": "−1 aux jets de compétence et de situation.",
+          "Moderate": "1d3 PS et −3 aux jets de compétence et de situation.",
+          "Strong": "1d6 PS et −5 aux jets de compétence et de situation.",
+          "Total": "1d6 PS et −10 aux jets de compétence et de situation."
+        },
         "Surprised": {
           "Name": "Surpris",
           "Summary": "−5 à toutes les actions de combat jusqu’à la fin du round en cours.",

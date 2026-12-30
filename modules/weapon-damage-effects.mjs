@@ -11,6 +11,36 @@ export async function applyWeaponDamageEffects(message,actor,row){
  row.weaponEffectStart??=foundry.documents.ActiveEffect.implementation.getEffectStart();
  for(const entry of effects){
   if(row.weaponEffectsApplied.includes(entry.key))continue;
+  if(entry.key==="BloodTaste"){
+   if (row.impactDamage>5&&entry.combatId&&game.combat?.id===entry.combatId) {
+    const source=await foundry.utils.fromUuid(entry.casterUuid);
+    const weapons=Array.from(source?.items??[]).filter(item=>item.type==="weapon");
+    if (source?.isInActiveCombat&&weapons.length) {
+     const previous=source.getFlag(S,"bloodTaste");
+     const state=previous?.combatId===entry.combatId?structuredClone(previous):{combatId:entry.combatId,next:0,bonuses:{},attacks:[]};
+     const key=message.getFlag(S,"damageContext")?.sourceMessageId||message.id;
+     if(!state.attacks.includes(key)){
+      const weapon=weapons[state.next%weapons.length].id;
+      state.bonuses[weapon]=(state.bonuses[weapon]??0)+1;
+      state.next++;
+      state.attacks.push(key);
+      await source.setFlag(S,"bloodTaste",state);
+     }
+    }
+   }
+   row.weaponEffectsApplied.push(entry.key);
+   continue;
+  }
+  if(entry.key==="DragonRosePoison"){
+   if (row.impactDamage>0) {
+    const {useExtract}=await import("./extract-roll.mjs");
+    await useExtract({type:"potion",name:game.i18n.localize("TRUDVANG.Content.Item.DragonRosePoison.Name"),
+     img:"icons/svg/poison.svg",system:{consequenceId:entry.key,strength:0,duration:game.i18n.localize("TRUDVANG.Content.Item.DragonRosePoison.Duration")}},
+    actor,{traitKey:"constitution"});
+   }
+   row.weaponEffectsApplied.push(entry.key);
+   continue;
+  }
   const template=TRANSFORMATION_TEMPLATES[entry.key],tier=entry.tier;
   if(!template?.weaponHitOnly||template.sourceId!==entry.sourceId||!tier||!Number.isInteger(entry.runeLevel)||entry.runeLevel<1||entry.runeLevel>5)throw Error('Invalid damage effect snapshot');
   const applicationId=message.id+':'+entry.key;

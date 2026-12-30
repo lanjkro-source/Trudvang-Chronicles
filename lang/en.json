@@ -1903,6 +1903,14 @@
         "LargeMetalShield": "Shields are items which are specifically designed for parrying attacks. They are particularly useful since, unlike weapons, if one has just the first level of the “Shield Bearer” specialty of Fighting, he can ignore the -15 for using the shield hand, albeit only with shields. Attacks made with any shield deal only 1d10 damage and the “Shield Bearer” specialty does not add bonuses to the attack. Basic shields are simple, wooden, and cannot withstand more damage than some weapons. This means that wellprepared war riors bring more than one shield along when they are expecting to see ba ttle. Shields made out of different materials (see below) have the same weight because they are thinner if they are made out of metal."
       },
       "Item": {
+        "DragonRosePoison": {
+          "Name": "Dragon rose poison",
+          "Duration": "1 hour",
+          "Mild": "−1 to skill and situation rolls.",
+          "Moderate": "1d3 damage and −3 to skill and situation rolls.",
+          "Strong": "1d6 damage and −5 to skill and situation rolls.",
+          "Total": "1d6 damage and −10 to skill and situation rolls."
+        },
         "Surprised": {
           "Name": "Surprised",
           "Summary": "−5 to all combat actions until the end of the current round.",

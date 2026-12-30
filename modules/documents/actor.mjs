@@ -1280,7 +1280,7 @@ export class TrudvangActor extends BaseActor {
     return ui.notifications.info(game.i18n.format("TRUDVANG.Notification.Drawn", {item: item.name, cost}));
   }
 
-  async rollFixedAttack({name, target, targetTrait = "none", successConsequence = ""} = {}) {
+  async rollFixedAttack({name, target, item = null, targetTrait = "none", successConsequence = ""} = {}) {
     if (fatalAmnesia(this)) return this.warnCannotAct({skill: true});
     if (!this.canPerformAction({movement: true})) return this.warnCannotAct();
     const baseVC = Number.isFinite(Number(target)) ? Math.trunc(Number(target)) : 0;
@@ -1320,6 +1320,7 @@ export class TrudvangActor extends BaseActor {
           ? game.i18n.format("TRUDVANG.Dialog.FixedAttackTargetLabel", {attack: name, target: targetRow.name}) : name,
         target: baseVC,
         modifier,
+        item,
         kind: "attack",
         targetName: targetRow.name,
         flavor: [traitFlavor, manualFlavor, rollModifierFlavor(modifierRows), rollModifierFlavor(targetRow.defenseRows || [])].filter(Boolean).join("<br>"),
@@ -1344,6 +1345,9 @@ export class TrudvangActor extends BaseActor {
     const defaultThrowing = canThrow && (throwing ?? isThrowingWeapon(item));
     const targetTokens = Array.from(game.user.targets || []);
     const creatureRows=creatureConditionalBonuses(this).filter(row=>(kind==="attack"||kind==="parry"&&row.parry)&&targetTokens.some(token=>matchingCreatureBonus(row,token.actor))).map(row=>({label:row.name,value:row.attack}));
+    const bloodTaste=this.getFlag?.("trudvang-chronicles","bloodTaste");
+    const bloodBonus=kind==="attack"&&inCombat&&bloodTaste?.combatId===game.combat?.id ? bloodTaste?.bonuses[item.id] : 0;
+    if(bloodBonus)creatureRows.push({label:game.i18n.localize("TRUDVANG.Content.CreatureAbility.IChFs8B7C8D9EaGb.Name"),value:bloodBonus});
     const sizeTargets = kind === "attack" ? attackSizeTargets(this, targetTokens) : [];
     const targetLabels = targetTokens.map(token => token?.name || token?.actor?.name || "");
     const targetActor = targetTokens.map(target => target?.actor).find(Boolean);
@@ -2013,7 +2017,7 @@ export class TrudvangActor extends BaseActor {
     try {
       const options = {defaultPoints: action.points};
       const result = action.action === "fixedAttack"
-        ? await this.rollFixedAttack({name: action.name, target: action.fixedVC, targetTrait: action.targetTrait, successConsequence: action.successConsequence})
+        ? await this.rollFixedAttack({name: action.name, target: action.fixedVC, item: action.item, targetTrait: action.targetTrait, successConsequence: action.successConsequence})
         : ["attack", "parry", "throwing"].includes(action.action)
         ? await this.rollWeaponAction(action.item, action.action === "parry" ? "parry" : "attack", {...options, throwing: action.throwing})
         : ["glima", "grapple"].includes(action.action)

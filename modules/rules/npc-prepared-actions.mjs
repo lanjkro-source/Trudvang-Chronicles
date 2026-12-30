@@ -13,8 +13,9 @@ const movementMode = value => ({vol: "flight", flying: "flight", flight: "flight
 export function resolveNpcPreparedAction(actor, row) {
   const items = Array.from(actor.items ?? []);
   const names = [normalize(row.attack), ...String(row.attack ?? "").split("/").map(normalize)];
-  const item = row.action === "fixedAttack" ? null : items.find(item => row.itemId && (item.id ?? item._id) === row.itemId)
-    ?? items.find(item => ["weapon", "shield"].includes(item.type) && names.includes(normalize(item.name)));
+  const explicitItem = items.find(item => row.itemId && (item.id ?? item._id) === row.itemId);
+  const item = explicitItem ?? (row.action === "fixedAttack" ? null
+    : items.find(item => ["weapon", "shield"].includes(item.type) && names.includes(normalize(item.name))));
   const fallback = names[0];
   const action = row.action || (item ? (item.type === "shield" ? "parry" : "attack")
     : ["lutte", "glima", "wrestling"].includes(fallback) ? "glima"
