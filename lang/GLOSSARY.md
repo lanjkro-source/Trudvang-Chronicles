@@ -69,6 +69,22 @@ La terminologie française s'appuie sur l'édition officielle Black Book Éditio
 | `TYPES.Item.creatureAbility` | Creature feat | Capacité |
 | `TYPES.Item.effect` | Effect | Effet |
 
+## `TRUDVANG.ItemIdentification`
+
+| Clé | English | Français |
+|---|---|---|
+| `TRUDVANG.ItemIdentification.Compendium` | Item identities (GM) | Identités d’objets (MJ) |
+| `TRUDVANG.ItemIdentification.Record` | Item identity | Identité d’objet |
+| `TRUDVANG.ItemIdentification.Unavailable` | Could not change this item’s identity. Check the private compendium and try again. | Impossible de modifier l’identité de cet objet. Vérifiez le compendium privé et réessayez. |
+| `TRUDVANG.ItemIdentification.Reveal` | Reveal item | Révéler l’objet |
+| `TRUDVANG.ItemIdentification.Hide` | Conceal identity | Masquer l’identité |
+| `TRUDVANG.ItemIdentification.Restore` | Restore generic appearance | Rétablir l’apparence générique |
+| `TRUDVANG.ItemIdentification.Generic` | Item | Objet |
+| `TRUDVANG.ItemIdentification.Name` | Generic name | Nom générique |
+| `TRUDVANG.ItemIdentification.Description` | Generic description | Description générique |
+| `TRUDVANG.ItemIdentification.HideHint` | Choose what players will see in place of “{name}”. | Choisissez ce que les joueurs verront à la place de « {name} ». |
+| `TRUDVANG.ItemIdentification.RestoreHint` | Restore the generic appearance and remove the item’s effects? Previously shared cards and images remain visible. | Rétablir l’apparence générique et retirer les effets de la fiche ? Les cartes et images déjà partagées restent visibles. |
+
 ## `TRUDVANG.Group`
 
 | Clé | English | Français |

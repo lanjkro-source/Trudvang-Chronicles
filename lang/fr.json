@@ -51,6 +51,19 @@
     }
   },
   "TRUDVANG": {
+    "ItemIdentification": {
+      "Compendium": "Identités d’objets (MJ)",
+      "Record": "Identité d’objet",
+      "Unavailable": "Impossible de modifier l’identité de cet objet. Vérifiez le compendium privé et réessayez.",
+      "Reveal": "Révéler l’objet",
+      "Hide": "Masquer l’identité",
+      "Restore": "Rétablir l’apparence générique",
+      "Generic": "Objet",
+      "Name": "Nom générique",
+      "Description": "Description générique",
+      "HideHint": "Choisissez ce que les joueurs verront à la place de « {name} ».",
+      "RestoreHint": "Rétablir l’apparence générique et retirer les effets de la fiche ? Les cartes et images déjà partagées restent visibles."
+    },
     "Group": {
       "Name": "Groupe",
       "Item": "Objet",

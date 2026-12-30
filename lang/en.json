@@ -51,6 +51,19 @@
     }
   },
   "TRUDVANG": {
+    "ItemIdentification": {
+      "Compendium": "Item identities (GM)",
+      "Record": "Item identity",
+      "Unavailable": "Could not change this item’s identity. Check the private compendium and try again.",
+      "Reveal": "Reveal item",
+      "Hide": "Conceal identity",
+      "Restore": "Restore generic appearance",
+      "Generic": "Item",
+      "Name": "Generic name",
+      "Description": "Generic description",
+      "HideHint": "Choose what players will see in place of “{name}”.",
+      "RestoreHint": "Restore the generic appearance and remove the item’s effects? Previously shared cards and images remain visible."
+    },
     "Group": {
       "Name": "Group",
       "Item": "Item",
