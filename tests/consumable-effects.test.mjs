@@ -195,3 +195,40 @@ test('a resistance completed after incubation evolved cannot retroactively cure 
  game.time.worldTime=60;await processConsequenceEffects(a.effects,60,{announce:false});finish({success:true});await waiting;
  assert.equal(a.effects.length,1);assert.equal(disease.system.changes[0].value,'-2');
 });
+test("dragon rose thorn wounds count prior doses, serialize concurrent hits, and reset after expiration",async()=>{
+ const {applyWeaponDamageEffects}=await import("../modules/weapon-damage-effects.mjs");
+ const a=actor(),scope="trudvang-chronicles";
+ const wound=(id,impactDamage=1)=>applyWeaponDamageEffects({id,getFlag:(s,k)=>
+   s===scope&&k==="weaponDamageEffects"?[{key:"DragonRosePoison"}]:undefined},a,{impactDamage});
+ game.time.worldTime=0;
+ cards.length=0;formulas.length=0;results=[2,2,2,2,2];
+ await wound("armored",0);
+ await wound("first");
+ await Promise.all([wound("second"),wound("third")]);
+ await wound("second");
+ assert.deepEqual(cards.map(({data})=>data.strength),[0,1,2]);
+ assert.deepEqual(formulas,["1d20","1d20","1d20"]);
+ assert.equal(a.effects.length,1);
+ assert.equal(a.effects[0].flags[scope].dragonRosePoison.doses,3);
+ game.time.worldTime=3600;
+ await wound("after-expiry");
+ assert.equal(cards.at(-1).data.strength,0);
+ assert.equal(a.effects[0].flags[scope].dragonRosePoison.doses,1);
+ game.time.worldTime=0;
+});
+
+test("dragon rose poison counts legacy active effects and an application with several doses",async()=>{
+ const {useExtract}=await import("../modules/extract-roll.mjs");
+ const a=actor(),scope="trudvang-chronicles",poison=item("DragonRosePoison");
+ game.time.worldTime=0;results=[2,2,2];
+ await applyConsumableConsequences(poison,a,{stage:{id:"mild"}});
+ assert.equal(a.effects[0].flags[scope].dragonRosePoison,undefined);
+ const choice={traitKey:"constitution"};
+ const multi={...poison,system:{...poison.system,strength:1}};
+ await useExtract(multi,a,choice);
+ assert.equal(cards.at(-1).data.strength,2);
+ assert.equal(a.effects[0].flags[scope].dragonRosePoison.doses,3);
+ await useExtract({...poison,uuid:"Actor.a.Item.extract"},a,choice);
+ assert.equal(cards.at(-1).data.strength,3);
+ assert.equal(a.effects[0].flags[scope].dragonRosePoison.doses,4);
+});

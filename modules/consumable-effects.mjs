@@ -10,7 +10,7 @@ export function consumableEffectId(item){
 export function isFixedExtract(item) {
  return item.type === "potion" && Object.hasOwn(FIXED_EXTRACTS, consumableEffectId(item));
 }
-export async function applyConsumableConsequences(item,actor,{stage=null,durationRoll=null}={}){
+export async function applyConsumableConsequences(item,actor,{stage=null,durationRoll=null,poisonExposure=null}={}){
  const id=consumableEffectId(item),rows=[],rolls=[],effects=[],tests=[];
  const name=item.name,img=item.img;
  const execute=async operations=>{const result=await executeConsequences({actor,operations,source:name});rows.push(...result.rows);rolls.push(...result.rolls);};
@@ -61,7 +61,8 @@ export async function applyConsumableConsequences(item,actor,{stage=null,duratio
   for(let i=index;i>=0;i--){const template=config.stages[i],description=localize(`TRUDVANG.Content.Item.${id}.${levels[i]}`);
    stages.push({...template,seconds,label:localize(`TRUDVANG.Efficacy.${levels[i]}`),description});}
   if(stages.length){
-   effects.push(await createConsequenceEffect(actor,{name,img,description:stages[0].description,stackId:`consumable:${id}`,stages}));
+   const flags=id==="DragonRosePoison"&&poisonExposure?{[SCOPE]:{dragonRosePoison:poisonExposure}}:{};
+   effects.push(await createConsequenceEffect(actor,{name,img,description:stages[0].description,stackId:`consumable:${id}`,stages,flags}));
    await execute(stages[0].onEnter??[]);
   }
   if(id==="Svartljunghed"&&index===3){

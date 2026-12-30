@@ -36,7 +36,7 @@ export async function applyWeaponDamageEffects(message,actor,row){
     const {useExtract}=await import("./extract-roll.mjs");
     await useExtract({type:"potion",name:game.i18n.localize("TRUDVANG.Content.Item.DragonRosePoison.Name"),
      img:"icons/svg/poison.svg",system:{consequenceId:entry.key,strength:0,duration:game.i18n.localize("TRUDVANG.Content.Item.DragonRosePoison.Duration")}},
-    actor,{traitKey:"constitution"});
+    actor,{traitKey:"constitution",applicationId:message.id});
    }
    row.weaponEffectsApplied.push(entry.key);
    continue;

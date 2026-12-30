@@ -1,7 +1,7 @@
 import { TRUDVANG } from "./config.mjs";
 import { escapeHtml } from "./helpers.mjs";
 import {createActorRollMessage,isNpcRoll,renderRollCard} from "./chat-roll-privacy.mjs";
-import {applyConsumableConsequences} from "./consumable-effects.mjs";
+import {applyConsumableConsequences,consumableEffectId} from "./consumable-effects.mjs";
 import {consequenceResultText} from "./consequences.mjs";
 
 const STAGES = [
@@ -70,6 +70,20 @@ export async function promptExtractStageRoll({actor = null, strength = 0, streng
   return choice;
 }
 
+const poisonId = "DragonRosePoison", scope = "trudvang-chronicles";
+const poisonJobs = new Map();
+
+function activeDragonRosePoison(actor) {
+  const now = Number(game.time?.worldTime ?? 0);
+  return Array.from(actor.effects ?? []).find(effect => {
+    if (effect.system?.stackId !== "consumable:" + poisonId || effect.disabled || effect.isSuppressed) return false;
+    const clock = effect.flags?.[scope]?.consequenceClock;
+    if (!clock) return !effect.duration?.expired;
+    const remaining = clock.stages.slice(clock.stage).reduce((total, stage) => total + stage.seconds, 0);
+    return remaining > 0 && now < clock.stageStartedAt + remaining;
+  });
+}
+
 /** Resolve the effect level of an extract for an actor. */
 export async function useExtract(item, actor, preparedChoice = null) {
   if (!item || item.type !== "potion" || !actor) return;
@@ -82,6 +96,31 @@ export async function useExtract(item, actor, preparedChoice = null) {
     prompt: game.i18n.format("TRUDVANG.Extract.UsePrompt", {strength})
   });
   if (!choice) return;
+  if (consumableEffectId(item) !== poisonId) return resolveExtract(item, actor, choice, strength);
+
+  const key = actor.uuid ?? actor;
+  const resolve = async () => {
+    const active = activeDragonRosePoison(actor);
+    const previous = active?.flags?.[scope]?.dragonRosePoison;
+    const previousDoses = active ? Math.max(1, Number(previous?.doses) || 0) : 0;
+    const applications = previous?.applications ?? [];
+    const applicationId = preparedChoice?.applicationId;
+    if (applicationId && applications.includes(applicationId)) return {duplicate: true};
+    // The scenario’s manual macro supplies a temporary extract with Force = doses − 1.
+    const doseCount = item.uuid ? 1 : Math.max(1, 1 + strength);
+    const poisonExposure = {doses:previousDoses+doseCount,
+      applications:applicationId ? [...applications, applicationId] : applications};
+    return resolveExtract(item, actor, choice, strength + previousDoses, poisonExposure);
+  };
+  const previous = poisonJobs.get(key) ?? Promise.resolve();
+  const job = previous.then(resolve, resolve).finally(() => {
+    if (poisonJobs.get(key) === job) poisonJobs.delete(key);
+  });
+  poisonJobs.set(key,job);
+  return job;
+}
+
+async function resolveExtract(item, actor, choice, strength, poisonExposure = null) {
   const traitKey = choice.traitKey;
   const dieRoll = await new Roll("1d20").evaluate();
   const modifier = traitValue(actor, traitKey);
@@ -90,7 +129,7 @@ export async function useExtract(item, actor, preparedChoice = null) {
   const duration = await resolveDuration(item.system.duration);
   const stageLabel = stageLabelFor(stage);
   const nextStageLabel = stage.next ? stageLabelFor(STAGES.find(entry => entry.id === stage.next) ?? stage) : "";
-  const consequences = await applyConsumableConsequences(item, actor, {stage, durationRoll: duration.roll});
+  const consequences = await applyConsumableConsequences(item, actor, {stage, durationRoll: duration.roll, poisonExposure});
   const view = {
     itemName: item.name,
     itemImg: item.img,
