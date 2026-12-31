@@ -4,6 +4,7 @@ import {fearRecipientEligible} from './rules/fear-protection.mjs';
 import {zonePixelScale} from './rules/spell-zones.mjs';
 import {auraCasterToken} from './aura.mjs';
 import {canResolveReleasedSeal} from './magic-seal.mjs';
+import {tokenOverlapsCircle} from './rules/zone-coverage.mjs';
 
 export function fearTargetRow(token) {
  const actor = token?.actor;
@@ -33,9 +34,7 @@ export function fearTargetsInCircle(area,scene,policy) {
  const {level,origin,radiusPixels} = area;
  return automaticFearTargets(scene.tokens?.values?.() ?? [],policy,token => {
   if (level && (token.includedInLevel?.(level) ?? (token.level == null || token.level === '' || token.level === level)) === false) return false;
-  const points = token.getContainmentTestPoints?.();
-  return (points?.length ? points : [tokenCenter(token,scene)]).some(point =>
-   Math.hypot(point.x - origin.x, point.y - origin.y) <= radiusPixels + .01);
+  return tokenOverlapsCircle(token,scene,origin,radiusPixels);
  });
 }
 

@@ -7,6 +7,7 @@ import {commitFatalMedical} from "./fatal-medical.mjs";
 import {blockFatalRecovery, clearFatalOrb, fatalCondition, fatalHealthLoss,
   finishFatalOrb, offerFatalBlindness} from "./fatal-catastrophes.mjs";
 import {applyZoneDamage} from "./zone-damage.mjs";
+import {tokenOverlapsCircle} from "./rules/zone-coverage.mjs";
 
 const SCOPE = "trudvang-chronicles";
 const RESULT = `flags.${SCOPE}.fatalMagicResult`;
@@ -34,9 +35,7 @@ export function fatalVitnerRecipients(origin, radius, excludeCaster, {trackDista
   for (const token of scene.tokens.values()) {
     if (!eligibleToken(token, origin, excludeCaster)) continue;
     const actor = token.actor;
-    const points = token.getContainmentTestPoints?.();
-    const footprint = points?.length ? points : [tokenCenter(token, size)];
-    if (!footprint.some(point => Math.hypot(point.x - center.x, point.y - center.y) <= radius * scale + 0.01)) continue;
+    if (!tokenOverlapsCircle(token, scene, center, radius * scale)) continue;
     const point = trackDistance ? tokenCenter(token, size) : null;
     const distance = point ? Math.hypot(point.x - center.x, point.y - center.y) / scale : null;
     const existing = targets.get(actor.uuid);

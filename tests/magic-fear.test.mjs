@@ -30,10 +30,10 @@ test('Wolf Tongue detects hostile tokens within its improved radius', () => {
  });
  const caster = token('caster',0);
  const near = token('near',250,{level:'adjacent',disposition:'-1',includedInLevel:level=>level==='ground'});
- const far = token('far',500);
+ const far = token('far',500,{width:2,height:2});
  const hidden = token('hidden',500,{hidden:true});
  const scene = {grid:{size:100,distance:2,units:'m'},tokens:[
-  caster, near, far, hidden, token('beyond',501), token('friend',50,{disposition:1}),
+  caster, near, far, hidden, token('beyond',550), token('friend',50,{disposition:1}),
   token('other floor',50,{level:'upper'}), token('linked copy',100,{actor:near.actor}),
   token('beast',100,{actor:{type:'npc',uuid:'beast',system:{tags:['bête']}}}),
   token('troll',100,{actor:{type:'npc',uuid:'troll',system:{tags:['troll']}}})
@@ -138,7 +138,10 @@ test('the GM creates a native region once and removes it after application and t
  messages.set(cry.id,cry);
  await synchronizeMagicFearRegion(cry.id);
  assert.deepEqual(created.at(-1).restriction,{enabled:true,type:'sound'});
- hostile.testInsideRegion = () => false;
+ globalThis.PIXI.Polygon = class {constructor(points) {this.points=points;}};
+ [...regions.values()][0].polygonTree = {
+  intersectPolygon: ({points}) => ({isEmpty: points[0] !== friendly.x})
+ };
  hidden.actor.statuses = new Set(['deaf']);
  assert.deepEqual(nativeFearTargets(cry.flags[system].magicFearArea,cry.id,{sourceId,casterUuid:caster.actor.uuid}).map(row=>row.actorUuid),['friendly']);
 });

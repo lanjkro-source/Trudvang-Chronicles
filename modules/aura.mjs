@@ -6,6 +6,7 @@ import {itemEffectRemainingSeconds,normalizeEffectDuration} from './rules/effect
 import {weatherWard} from './rules/weather-wards.mjs';
 import {syncSpellZoneLight} from "./fire-zones.mjs";
 import {fixedLightProfile} from "./rules/spell-zones.mjs";
+import {tokenOccupancyChanged,tokenOverlapsRegion} from "./rules/zone-coverage.mjs";
 
 const S="trudvang-chronicles", TYPE="trudvangAura";
 const jobs=new Map();
@@ -42,6 +43,8 @@ function auraForRegion(region){return region?.flags?.[S]?.aura;}
 function childFlags(effect){return effect?.flags?.[S]?.auraRecipient;}
 function actorEffects(actor){return Array.from(actor?.effects??[]);}
 function sameActor(a,b){return Boolean(a?.actor?.uuid&&a.actor.uuid===b?.actor?.uuid);}
+const auraContains=(region,token)=>tokenOverlapsRegion(token,region)??(token.testInsideRegion?.(region)??region.tokens?.has(token));
+const auraMembers=region=>Array.from(region.parent?.tokens??region.tokens??[]).filter(token=>auraContains(region,token));
 const friendly=token=>Number(token.disposition)===Number(globalThis.CONST?.TOKEN_DISPOSITIONS?.FRIENDLY??1);
 async function removeAuraRecipients(actor,children){
  // Settle earned full minutes before removing their clock. The global clock
@@ -76,7 +79,7 @@ export function auraColor(){
 function metresToSceneUnits(scene,value){const units=String(scene?.grid?.units??"m").toLowerCase();return value*(/^(ft|feet|foot|pi|pieds?)$/.test(units)?1/0.3048:/^(km|kilom)/.test(units)?0.001:1);}
 
 /** Reconcile a single actor with the current region membership. */
-async function reconcileAuraTokenNow(region, token, {leaving=false,force=false}={}){
+async function reconcileAuraTokenNow(region, token, {leaving=false,force=false,deleted=false}={}){
  if(!isWriter()||!token?.actor)return;
  const info=auraForRegion(region);if(!info)return;
  const actor=token.actor,source=await foundry.utils.fromUuid(info.sourceEffectUuid);
@@ -85,10 +88,12 @@ async function reconcileAuraTokenNow(region, token, {leaving=false,force=false}=
   if(children.length)await actor.deleteEmbeddedDocuments("ActiveEffect",children.map(effect=>effect.id));
   return;
  }
- const others=Array.from(region.tokens??[]).filter(candidate=>candidate.id!==token.id&&sameActor(candidate,token));
- const inside=!force&&(!leaving||others.length>0);
+ const covered=!deleted&&(tokenOverlapsRegion(token,region)??!leaving);
+ const others=Array.from(region.parent?.tokens??region.tokens??[])
+  .filter(candidate=>candidate.id!==token.id&&sameActor(candidate,token)&&auraContains(region,candidate));
+ const inside=!force&&(covered||others.length>0);
  const self=actor.uuid===info.casterUuid;
- const allies=self||(!leaving&&friendly(token))||others.some(friendly);
+ const allies=self||(covered&&friendly(token))||others.some(friendly);
  const eligible=inside&&active(source)&&!(self&&getAura(source)?.excludeSource)
   &&(getAura(source)?.recipients!=='allies'||allies)&&(!getAura(source)?.requiresHearing||(!actor.statuses?.has('deaf')&&!actor.statuses?.has('deafened')&&!source.parent?.statuses?.has('silenced')));
  if(!eligible){if(children.length)await removeAuraRecipients(actor,children);return;}
@@ -311,9 +316,12 @@ export async function synchronizeAuraSource(effect,{removed=false}={}){
   }catch(error){console.error("Trudvang | Summer light synchronization failed",error);}
  };
  const syncMembers=async region=>{
-  const members=fixed?Array.from(scene.tokens??[]).filter(target=>target.testInsideRegion?.(region)??region.tokens?.has(target)):region.tokens??[];
-  for(const target of members)await reconcileAuraToken(region,target);
-  if(!fixed&&!Array.from(region.tokens??[]).some(target=>target.id===token.id))await reconcileAuraToken(region,token);
+  const targets=Array.from(scene.tokens??[]);
+  if(!fixed&&!targets.some(target=>target.id===token.id))targets.push(token);
+  for(const target of targets){
+   const attachedSource=!fixed&&target.id===token.id;
+   await reconcileAuraToken(region,target,{leaving:!attachedSource&&!auraContains(region,target)});
+  }
  };
  if(!regions.length){
   const [region]=await scene.createEmbeddedDocuments("Region",[{name:effect.name,color:auraColor(),highlightMode:"coverage",visibility:CONST.REGION_VISIBILITY.ALWAYS,...(!fixed?{attachment:{token:token.id}}:{}),levels:location.level?[location.level]:[],restriction:{enabled:true,type:"light"},shapes,flags:{[S]:{aura:{sourceEffectUuid:effect.uuid,casterUuid:effect.parent.uuid}}},behaviors:[{type:TYPE,name:effect.name,system:{}}]}]);
@@ -332,7 +340,7 @@ export async function synchronizeAuraSource(effect,{removed=false}={}){
  if(token)await refreshLight(token);
 }
 
-/** V14 Region behavior: Foundry determines entry/exit; only the elected GM writes. */
+/** Only the elected GM updates aura effects. */
 export function registerAuraSupport(){
  const Base=foundry.data?.regionBehaviors?.RegionBehaviorType;if(!Base)return;
  if(CONFIG.statusEffects)CONFIG.statusEffects[burningLightStatus]={
@@ -343,7 +351,7 @@ export function registerAuraSupport(){
   static events={
    tokenEnter:async function(event){await reconcileAuraToken(event.region,event.data.token);},
    tokenExit:async function(event){await reconcileAuraToken(event.region,event.data.token,{leaving:true});},
-   behaviorActivated:async function(event){for(const token of event.region.tokens??[])await reconcileAuraToken(event.region,token);},
+   behaviorActivated:async function(event){for(const token of auraMembers(event.region))await reconcileAuraToken(event.region,token);},
    behaviorDeactivated:async function(event){for(const token of event.region.parent?.tokens??[])await reconcileAuraToken(event.region,token,{leaving:true,force:true});}
   };
  }
@@ -362,14 +370,30 @@ export function registerAuraSupport(){
    for(const scene of game.scenes??[])for(const region of scene.regions??[]){
     const info=auraForRegion(region),source=info?await foundry.utils.fromUuid(info.sourceEffectUuid):null;
     if(!getAura(source)?.requiresHearing)continue;
-    for(const token of region.tokens??[])if(actor.uuid===info.casterUuid||token.actor?.uuid===actor.uuid)await reconcileAuraToken(region,token);
+    for(const token of auraMembers(region))if(actor.uuid===info.casterUuid||token.actor?.uuid===actor.uuid)await reconcileAuraToken(region,token);
    }
   }).catch(error=>console.error('Trudvang | Hearing aura synchronization failed',error)).finally(()=>{if(jobs.get(key)===job)jobs.delete(key);});jobs.set(key,job);
  };
  Hooks.on("createActiveEffect",effect=>{if(activeSource(effect))schedule(effect);if(hearingStatus(effect))refreshHearing(effect.parent);return refreshEffectLight(effect);});
  Hooks.on("updateActiveEffect",(effect,changes)=>{if(getAura(effect)&&!childFlags(effect))schedule(effect);if(!childFlags(effect)&&(hearingStatus(effect)||changes?.statuses!==undefined))refreshHearing(effect.parent);return refreshEffectLight(effect,changes);});
  Hooks.on("deleteActiveEffect",effect=>{if(getAura(effect)&&!childFlags(effect))schedule(effect,true);if(hearingStatus(effect))refreshHearing(effect.parent);return refreshEffectLight(effect);});
- Hooks.on("updateToken",(token,changes)=>{if(!isWriter()||changes.disposition===undefined)return;for(const region of token.parent?.regions??[])if(auraForRegion(region)&&region.tokens?.has(token))void reconcileAuraToken(region,token);});
+ const refreshToken=(region,token,options)=>void reconcileAuraToken(region,token,options)
+  .catch(error=>console.error("Trudvang | Aura recipient synchronization failed",error));
+ const refreshTokenAuras=(token,{moved=false,deleted=false}={})=>{
+  if(!isWriter())return;
+  for(const region of token.parent?.regions??[]){
+   if(!auraForRegion(region)||!Array.from(region.behaviors??[]).some(behavior=>behavior.type===TYPE&&!behavior.disabled))continue;
+   if(moved&&region.attachment?.token===token.id){
+    for(const target of token.parent.tokens)refreshToken(region,target);
+   }else refreshToken(region,token,{deleted});
+  }
+ };
+ Hooks.on("updateToken",(token,changes)=>{
+  const moved=tokenOccupancyChanged(changes);
+  if(moved||Object.hasOwn(changes,"disposition"))refreshTokenAuras(token,{moved});
+ });
+ Hooks.on("createToken",token=>refreshTokenAuras(token));
+ Hooks.on("deleteToken",token=>refreshTokenAuras(token,{deleted:true}));
  const scheduleLight=token=>refreshLight(token).catch(error=>console.error("Trudvang | Token light synchronization failed",error));
  const refreshActorLight=actor=>{
   if(!isWriter()||actor?.documentName!=="Actor")return;

@@ -3,6 +3,7 @@ import {auraColor} from './aura.mjs';
 import {canResolveReleasedSeal} from './magic-seal.mjs';
 import {POWER_DETAILS_BY_ID} from './power-catalog-data.mjs';
 import {automaticFearTargets,fearAreaPolicy,fearTargetsInCircle} from './magic-fear.mjs';
+import {tokenOccupancyChanged,tokenOverlapsRegion} from './rules/zone-coverage.mjs';
 
 const SYSTEM_ID = 'trudvang-chronicles';
 const jobs = new Map();
@@ -21,7 +22,7 @@ export function nativeFearTargets(area,id,{sourceId,casterUuid}={}) {
  if (!region) return circleTargets;
  const inCircle = new Set(circleTargets.map(row => row.tokenUuid));
  return automaticFearTargets(values(scene.tokens),policy,
-  token => token.testInsideRegion?.(region) ?? inCircle.has(token.uuid));
+  token => tokenOverlapsRegion(token,region) ?? inCircle.has(token.uuid));
 }
 
 function castId(message) {
@@ -160,12 +161,15 @@ export function registerMagicFearPreview() {
  Hooks.on('deleteRegion',region => {
   for (const message of values(game.messages)) if (section(message)?.spellZoneTest?.regionUuid === region.uuid) refreshOutlines(message.id);
  });
+ const redrawTokenOutlines = () => {
+  const ids = new Set(values(game.messages).map(previewId).filter(Boolean));
+  for (const id of ids) refreshOutlines(id);
+ };
  Hooks.on('updateToken', (_token, changes) => {
-  if (['x','y','width','height','hidden','level'].some(key => Object.hasOwn(changes,key))) {
-   const ids = new Set(values(game.messages).map(previewId).filter(Boolean));
-   for (const id of ids) refreshOutlines(id);
-  }
+  if (tokenOccupancyChanged(changes) || Object.hasOwn(changes,'hidden')) redrawTokenOutlines();
  });
+ Hooks.on('createToken',redrawTokenOutlines);
+ Hooks.on('deleteToken',redrawTokenOutlines);
  Hooks.on('canvasReady',rebuild);
  Hooks.on('updateUser',rebuild);
  Hooks.on('canvasTearDown',() => {

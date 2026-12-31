@@ -23,6 +23,7 @@ import {canResolveReleasedSeal} from './magic-seal.mjs';
 import {activeBarriers,airShieldShape,crossesBarrier,spellBarrierProfile,tokenBarrierCenter,VITNER_WALL} from './rules/spell-barriers.mjs';
 import {interceptAirShieldMovement,vitnerWallBlocks} from './spell-barriers.mjs';
 import {isForeignMagic,nidPreventsCasting,nidSanctuaryAt,nidTargetModifier,nidZoneProfile} from './rules/nid-zones.mjs';
+import {tokenOccupancyChanged,tokenOverlapsRegion} from './rules/zone-coverage.mjs';
 const S='trudvang-chronicles',TYPE='trudvangSpellZone',channel='system.'+S,jobs=new Map(),locks=new Map(),replies=new Map();let socketReady=false;
 const values=c=>Array.from(c?.values?.()??c??[]),local=(k,d)=>d?game.i18n.format('TRUDVANG.SpellZone.'+k,d):game.i18n.localize('TRUDVANG.SpellZone.'+k);
 const canRead=(message,user)=>user.isGM||(!message.blind&&(!message.whisper?.length||(message.author?.id??message._source?.author)===user.id||values(message.whisper).some(u=>(typeof u==='string'?u:u.id)===user.id)));
@@ -35,13 +36,14 @@ const eligible=(actor,info)=>actor&&['character','npc'].includes(actor.type)&&(!
 const lastsAfterCombat=profile=>['fog','darkness','quagmire','earthWall','fixedLight','airShield','vitnerWall','nidSanctuary','nidVitnerResistance'].includes(profile.kind);
 const zoneProfile=(context)=>earthquakeProfile(POWER_DETAILS_BY_ID[context?.sourceId]?.spellZone,context)
  ??fixedLightProfile(context)??spellBarrierProfile(context)??nidZoneProfile(context);
-// Region.tokens can still be empty while native creation events are being processed.
-// Query the public containment API against scene documents before freezing a burst.
 const members=(region,{entering,leaving}={})=>{
  const info=infoOf(region),sceneTokens=values(region.parent?.tokens);
  if(info.profile.instant&&info.initialTokens)return new Map(info.initialTokens.map(row=>[row.actorUuid,sceneTokens.find(t=>t.uuid===row.tokenUuid)]).filter(([,t])=>t?.actor));
- const inside=sceneTokens.filter(t=>typeof t.testInsideRegion==='function'?t.testInsideRegion(region):values(region.tokens).some(r=>r.uuid===t.uuid));
- return new Map([...inside.filter(t=>t.uuid!==leaving?.uuid),...(entering?[entering]:[])].filter(t=>eligible(t.actor,info)).map(t=>[t.actor.uuid,t]));
+ const candidates=entering&&!sceneTokens.some(t=>t.uuid===entering.uuid)?[...sceneTokens,entering]:sceneTokens;
+ const inside=candidates.filter(token=>tokenOverlapsRegion(token,region)??(
+  token.uuid!==leaving?.uuid&&(token.uuid===entering?.uuid||(token.testInsideRegion?.(region)??values(region.tokens).some(t=>t.uuid===token.uuid)))
+ ));
+ return new Map(inside.filter(t=>eligible(t.actor,info)).map(t=>[t.actor.uuid,t]));
 };
 const enabled=region=>!region.behaviors||values(region.behaviors).some(b=>b.type===TYPE&&!b.disabled);
 const effectsFor=(actor,region)=>values(actor.effects).filter(e=>e.flags?.[S]?.spellZoneRecipient?.regionUuid===region.uuid);
@@ -881,17 +883,18 @@ export function registerSpellZoneSupport(){
  const flightChanged=(effect,changes={})=>{if(changes.statuses!==undefined||values(effect.statuses).some(id=>['fly','hover','flying','hovering'].includes(id)))safely();};
  for(const hook of ['createActiveEffect','updateActiveEffect','deleteActiveEffect'])Hooks.on(hook,flightChanged);
  Hooks.on('updateRegion',region=>{if(infoOf(region))void reconcileSpellZone(region).catch(error=>console.error('Trudvang | Zone update failed',error));});
- const refreshAttachedLights=token=>{
+ const refreshTokenZones=token=>{
   if(!writer())return;
   for(const region of values(token.parent?.regions)){
-   if(infoOf(region)?.lightTokenId!==token.id)continue;
-   void reconcileSpellZone(region).catch(error=>console.error('Trudvang | Attached light update failed',error));
+   if(!infoOf(region))continue;
+   void reconcileSpellZone(region).catch(error=>console.error('Trudvang | Zone token update failed',error));
   }
  };
  Hooks.on('updateToken',(token,changes)=>{
-  if(['x','y','elevation','width','height','level','hidden'].some(key=>changes[key]!==undefined))refreshAttachedLights(token);
+  if(tokenOccupancyChanged(changes)||Object.hasOwn(changes,'hidden'))refreshTokenZones(token);
  });
- Hooks.on('deleteToken',refreshAttachedLights);
+ Hooks.on('createToken',refreshTokenZones);
+ Hooks.on('deleteToken',refreshTokenZones);
  Hooks.on('deleteRegion',region=>{
   const info=infoOf(region);
   if(!info)return;

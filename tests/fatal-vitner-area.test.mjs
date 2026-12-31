@@ -41,8 +41,7 @@ const token = (actor, x, level = "ground", hidden = false) => ({
 test("the discharge uses the footprint, the correct level, and one result per actor", () => {
   const mage = token(actor("mage"), 0);
   const linked = actor("linked");
-  const edge = token(actor("edge"), 1000);
-  edge.getContainmentTestPoints = () => [{x: 530, y: 50}];
+  const edge = token(actor("edge"), 530);
   const scene = {grid: {size: 100, distance: 1, units: "m"}, tokens: [mage, token(linked, 100, "ground", true),
     token(linked, 200), token(actor("outside"), 600), token(actor("upstairs"), 100, "upper"), edge]};
   mage.parent = scene;
