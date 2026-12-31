@@ -1,3 +1,4 @@
+import {npcCombatProcedure,npcCombatProcedureId} from "../npc-combat-procedures.mjs";
 import {createActorRollMessage,isNpcRoll,renderRollCard} from "../chat-roll-privacy.mjs";
 import {weaponUseLocked} from '../rules/transformation-profile.mjs';
 import {actorForResistance} from '../resistance-actor.mjs';
@@ -1333,6 +1334,7 @@ export class TrudvangActor extends BaseActor {
   }
 
   async rollWeaponAction(item, kind, {defaultPoints = 5, throwing = null} = {}) {
+    if (npcCombatProcedureId(item)) return kind === "attack" ? this.rollNpcCombatProcedure(item) : null;
     if (fatalAmnesia(this)) return this.warnCannotAct({skill: true});
     if(!item.system?.isUnarmed&&weaponUseLocked(this))return ui.notifications.warn(game.i18n.localize("TRUDVANG.BurningHand.WeaponLock"));
     if (!transformationItemActive(item) || (this.transformationProfile?.suspendEquipment && !item.flags?.["trudvang-chronicles"]?.transformationGrant)
@@ -2016,7 +2018,8 @@ export class TrudvangActor extends BaseActor {
     this._pendingPreparedActions.add(key);
     try {
       const options = {defaultPoints: action.points};
-      const result = action.action === "fixedAttack"
+      const result = action.combatProcedure ? await this.rollNpcCombatProcedure(action.item)
+        : action.action === "fixedAttack"
         ? await this.rollFixedAttack({name: action.name, target: action.fixedVC, item: action.item, targetTrait: action.targetTrait, successConsequence: action.successConsequence})
         : ["attack", "parry", "throwing"].includes(action.action)
         ? await this.rollWeaponAction(action.item, action.action === "parry" ? "parry" : "attack", {...options, throwing: action.throwing})
@@ -2025,13 +2028,19 @@ export class TrudvangActor extends BaseActor {
           : action.action === "movement"
             ? await this.rollCombatMovement({...options, movementMode: action.movementMode})
             : await this.spendGenericCombatAction({...options, title: action.name, roll: action.action === "special"});
-      const executed = ["attack", "parry", "throwing", "glima", "grapple", "special", "fixedAttack"].includes(action.action)
+      const executed = action.combatProcedure || ["attack", "parry", "throwing", "glima", "grapple", "special", "fixedAttack"].includes(action.action)
         ? Boolean(result?.roll) : Boolean(result?.allocation && Number.isFinite(result.total));
       if (executed && (this.system.combatCycle?.generation ?? 0) === generation) {
         await this.update({"system.usedPreparedActions": [...new Set([...(this.system.usedPreparedActions ?? []), key])]});
       }
       return result;
     } finally { this._pendingPreparedActions.delete(key); }
+  }
+
+  async rollNpcCombatProcedure(item) {
+    if (!this.isOwner || !this.canPerformAction({movement:true})) return this.warnCannotAct();
+    if (!transformationItemActive(item)) return ui.notifications.warn(game.i18n.localize("TRUDVANG.Transformation.Restricted"));
+    return npcCombatProcedure(item)?.({actor:this,item});
   }
 
   async spendCombatPoints(allocation = {}, {freeScope = "both", movementUpdates = {}} = {}) {

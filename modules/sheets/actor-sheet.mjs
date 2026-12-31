@@ -1,3 +1,4 @@
+import {npcCombatProcedure,npcCombatProcedureId} from "../npc-combat-procedures.mjs";
 import {timedDivinityPoints} from "../rules/timed-divinity.mjs";
 import {weaponUseLocked} from '../rules/transformation-profile.mjs';
 import {sacredAffinity,sacredObjectViews,createSacredObjectDialog,removeSacredObject} from '../sacred-objects.mjs';
@@ -358,7 +359,8 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       item._hoverTitle = this._getItemHoverTitle(item);
       item._consumable = isConsumable(item);
       item._damageText = this._getItemDamageText(item);
-      item._damageQualification = ["weapon","shield"].includes(item.type) ? damageQualification({item,usage:isThrowingWeapon(item)||["crossbow","bowsSlings"].includes(weaponType(item))?"ranged":"melee"}) : null;
+      item._damageQualification = ["weapon","shield"].includes(item.type) ? damageQualification({item,
+        usage:npcCombatProcedureId(item) ? "" : isThrowingWeapon(item)||["crossbow","bowsSlings"].includes(weaponType(item))?"ranged":"melee"}) : null;
       item._damageQualificationHTML = damageIcons(item._damageQualification);
       item._compactDetail = this._getItemCompactDetail(item);
       item._inspection = prepareEquipmentInspection(item, this.actor);
@@ -368,6 +370,7 @@ export class TrudvangActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     context.combatItems = [...(context.itemsByGroup.weapons ?? []), ...(context.itemsByGroup.protection ?? []).filter(item => item.type === "shield")]
       .map(item => {
         const weaponActions = this.actor.getWeaponActionState(item);
+        if (npcCombatProcedureId(item)) return {item,combatProcedure:true,canUseAction:Boolean(npcCombatProcedure(item))};
         return {item, isShield: item.type === "shield", readied: Boolean(item.system.equipped), hoverTitle: item._hoverTitle, damageText: item._damageText, weaponActions, canUseAction: weaponActions.current > 0 && (item.system.isUnarmed||!weaponUseLocked(this.actor)), depleted: weaponActions.current <= 0 || (!item.system.isUnarmed&&weaponUseLocked(this.actor))};
       });
     context.naturalWeapon = this.actor.humanoidNaturalWeapon;

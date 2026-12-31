@@ -1,3 +1,4 @@
+import {npcCombatProcedure,npcCombatProcedureId} from "../npc-combat-procedures.mjs";
 import {npcCombatMovementModes} from "./npc-summary.mjs";
 import {isThrowingWeapon, resolveCombatPools, weaponForUsage, weaponType} from "./combat-pool-resolver.mjs";
 
@@ -22,6 +23,7 @@ export function resolveNpcPreparedAction(actor, row) {
       : ["saisie", "grapple", "grappling"].includes(fallback) ? "grapple"
         : /^(mouvement|movement)\b/.test(fallback) ? "movement"
           : items.some(item => item.type === "creatureAbility" && normalize(item.name) === fallback) ? "special" : "");
+  const combatProcedure = npcCombatProcedureId(item);
   const fixedAttack = action === "fixedAttack";
   const points = fixedAttack ? 0 : Math.max(0, Math.trunc(Number(row.value) || 0));
   const fixedVC = fixedAttack ? Math.trunc(Number(row.value) || 0) : null;
@@ -32,7 +34,7 @@ export function resolveNpcPreparedAction(actor, row) {
   const throwing = action === "throwing" || (action === "attack" && isThrowingWeapon(item));
   const poolAction = throwing ? "attack" : action === "special" ? "other" : action;
   const usageItem = item ? weaponForUsage(item, {throwing: throwing || undefined}) : null;
-  const resolution = fixedAttack ? {eligible: [], eligibleCurrent: 0, freeScope: "both"}
+  const resolution = fixedAttack || combatProcedure ? {eligible: [], eligibleCurrent: 0, freeScope: "both"}
     : resolveCombatPools({actor, item: usageItem, context: {action: poolAction,
       ignoreSpent: !actor.isInActiveCombat}});
   const weaponAction = ["attack", "parry", "throwing"].includes(action);
@@ -40,6 +42,11 @@ export function resolveNpcPreparedAction(actor, row) {
   const ready = !weaponAction || weaponType(item) === "natural" || Boolean(item?.system.equipped);
   const hasActions = !weaponAction || !actor.isInActiveCombat || actor.getWeaponActionState(item).current > 0;
   const enoughPoints = fixedAttack || points <= resolution.eligibleCurrent;
+  if (combatProcedure) {
+    const supported = Boolean(npcCombatProcedure(item));
+    return {action,item,points:0,fixedAttack,fixedVC,combatProcedure,resolution,
+      name:item.name,supported,ready:true,hasActions:true,enoughPoints:true,available:0,canUse:supported};
+  }
   return {action, item, points, fixedAttack, fixedVC, targetTrait, successConsequence, resolution, throwing, movementMode: mode?.id ?? "",
     name: item?.name ?? row.attack, supported, ready, hasActions, enoughPoints,
     available: resolution.eligibleCurrent,
@@ -58,8 +65,8 @@ export function npcPreparedActionRows(actor, {format, localize}) {
         ? localize("TRUDVANG.Npc.PreparedMovement") : action.name;
       const done = used.has(`${comboIndex}:${stepIndex}`);
       const reason = !action.supported ? "MissingPreparedAction" : action.fixedAttack ? "PreparedFixedAttackHint" : !action.ready ? "PreparedWeaponNotReady"
-        : !action.hasActions ? "PreparedWeaponDepleted" : !action.enoughPoints ? "PreparedPointsUnavailable" : "PreparedActionHint";
+        : !action.hasActions ? "PreparedWeaponDepleted" : !action.enoughPoints ? "PreparedPointsUnavailable" : action.combatProcedure ? "" : "PreparedActionHint";
       return {...action, name, comboIndex, stepIndex, used: done,
-        tooltip: `${format(`TRUDVANG.Npc.${reason}`, {name, points: action.points, available: action.available, value: action.fixedVC})}${done ? ` — ${localize("TRUDVANG.Npc.PreparedActionUsed")}` : ""}`};
+        tooltip: `${reason ? format(`TRUDVANG.Npc.${reason}`, {name, points: action.points, available: action.available, value: action.fixedVC}) : name}${done ? ` — ${localize("TRUDVANG.Npc.PreparedActionUsed")}` : ""}`};
     })}));
 }

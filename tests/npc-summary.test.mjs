@@ -1,3 +1,4 @@
+import {registerNpcCombatProcedure} from "../modules/npc-combat-procedures.mjs";
 import {mockNpcRollPack} from "./support/npc-roll-pack.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -1690,6 +1691,26 @@ test("prepared wrestling uses the prescribed even PC total, and special actions 
   assert.doesNotMatch(runtime.dialogs[1].content, /data-pool-id="(?:wrestling|unarmedFighting)"/);
   assert.equal(runtime.dialogs[1].buttons[0].label, game.i18n.localize("TRUDVANG.Action.Roll"));
   assert.deepEqual(npc.system.usedPreparedActions, ["0:0", "1:0"]);
+});
+
+test("an NPC uses the same registered manoeuvre from its weapon and prepared combat row", async t => {
+  mockActionRuntime(t);
+  const breath = naturalItem("Souffle", "breath", 0);
+  breath.flags = {"trudvang-chronicles":{npcCombatProcedure:"test:breath"}};
+  const npc = spendableNpc([breath]);
+  npc.system.attacks = [[{attack:breath.name,itemId:breath.id,action:"special",value:0}]];
+  const calls=[];
+  let result=null;
+  registerNpcCombatProcedure("test:breath",async context=>{calls.push(context);return result;});
+  await npc.rollWeaponAttack(breath);
+  await npc.rollNpcPreparedAction(0,0);
+  assert.deepEqual(npc.system.usedPreparedActions??[],[]);
+  result={roll:{total:9}};
+  assert.equal(await npc.rollNpcPreparedAction(0,0),result);
+  assert.deepEqual(calls,Array(3).fill({actor:npc,item:breath}));
+  assert.deepEqual(npc.system.usedPreparedActions,["0:0"]);
+  assert.equal(await npc.rollWeaponParry(breath),null);
+  assert.equal(calls.length,3);
 });
 
 test("a pending prepared action cannot be double-clicked or mark the following phase", async () => {
