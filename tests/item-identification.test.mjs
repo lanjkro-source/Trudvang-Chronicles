@@ -2,15 +2,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 globalThis.foundry = {};
-const {canIdentifyItem, changeItemIdentification, itemIdentificationControls} = await import("../modules/item-identification.mjs");
+const {canIdentifyItem, changeItemIdentification, identifiedItemUpdate, itemIdentificationControls} = await import("../modules/item-identification.mjs");
 import {inventoryTransferCopy} from "../modules/inventory-transfer.mjs";
 
 const scope = "trudvang-chronicles";
 const ownership = {PLAYER:"NONE",TRUSTED:"NONE",ASSISTANT:"NONE",GAMEMASTER:"OWNER"};
 
+class ForcedReplacement {
+  constructor(value) { this.value = value; }
+  static create(value) { return new ForcedReplacement(value); }
+}
+
+class ItemSystem {
+  constructor(data) {
+    const {damageQualification,...fields} = data;
+    Object.assign(this,{source:"",magical:false,strengthApplies:true,range:{short:0,long:0},
+      damageQualification:{material:"",armorReduction:0,...damageQualification},...fields});
+  }
+  toObject() { return structuredClone({...this}); }
+}
+
 function merge(target,update) {
   for (const [key,value] of Object.entries(update)) {
-    if (key.startsWith("-=")) delete target[key.slice(2)];
+    assert(!key.startsWith("-="), "Legacy deletion syntax");
+    if (value instanceof ForcedReplacement) target[key] = structuredClone(value.value);
     else if (key.includes(".")) {
       const [head,...path]=key.split(".");
       merge(target[head]??={}, {[path.join(".")]:value});
@@ -29,7 +44,7 @@ function setup() {
   ],flags:{[scope]:{hiddenLink:"secret"}},provenance:{compendiumSource:"Item.Secret"}};
   const record = {flags:{[scope]:{itemIdentificationRecord:{revealed:real,conditionalEffect:{id:"ward",label:"At 100 m?"}}}}};
   const item = {id:"item",uuid:"Actor.actor.Item.item",type:"gear",isOwner:true,
-    get flags(){return source.flags;},get system(){return source.system;},get name(){return source.name;},get effects(){return source.effects;},
+    get flags(){return source.flags;},get system(){return new ItemSystem(source.system);},get name(){return source.name;},get effects(){return source.effects;},
     toObject:()=>structuredClone(source),update:async update=>{merge(source,update);return item;}};
   let reads = 0;
   let id = 0;
@@ -55,7 +70,7 @@ function setup() {
   })};
   globalThis.CONST={USER_ROLES:{GAMEMASTER:4,ASSISTANT:3,PLAYER:1}};
   globalThis.game={packs,user:{role:4},i18n:{localize:k=>k,format:k=>k}};
-  globalThis.foundry={documents:{collections:{CompendiumCollection:{createCompendium:newPack}}},
+  globalThis.foundry={data:{operators:{ForcedReplacement}},documents:{collections:{CompendiumCollection:{createCompendium:newPack}}},
     applications:{api:{DialogV2:{wait:async()=>({enable:true}),confirm:async()=>true}}}};
   return {item,source,packs,reads:()=>reads};
 }
@@ -123,3 +138,23 @@ test("cancel leaves source untouched and a GM can conceal an ordinary item's tru
   assert.equal(source.system.breach.value,6);
 });
 
+
+test("reveal a sparse weapon profile using defaults for required nested fields",()=>{
+  const {item,source}=setup();
+  source.system.strengthApplies=false;
+  source.system.range={short:10,long:20};
+  source.system.damageQualification={material:"steel",armorReduction:2};
+  source.system.source="Secret reference";
+  const update=identifiedItemUpdate(item,{
+    name:"Fjälldåd",img:"sword.webp",system:{magical:true,damage:"1d10",damageQualification:{nature:"magical",type:"slashing"}}
+  },{id:"r1".padEnd(16,"0"),hidden:false});
+  assert(update.system instanceof ForcedReplacement);
+  assert(update.flags instanceof ForcedReplacement);
+  merge(source,update);
+  assert.equal(source.name,"Fjälldåd");
+  assert.deepEqual(source.system.damageQualification,{material:"",armorReduction:0,nature:"magical",type:"slashing"});
+  assert.equal(source.system.strengthApplies,true);
+  assert.equal(source.system.source,"");
+  assert.deepEqual(source.system.range,{short:0,long:0});
+  assert.equal(source.system.quantity,1);
+});

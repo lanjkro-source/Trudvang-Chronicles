@@ -67,21 +67,6 @@ function identity(item) {
   }};
 }
 
-// Foundry merges objects on update. Send explicit removal keys for old flags and
-// system data and replace the effects array in the same document update.
-function removedKeys(before, after) {
-  const removals = {};
-  for (const [key,value] of Object.entries(before ?? {})) {
-    if (!Object.hasOwn(after ?? {},key)) removals["-=" + key] = null;
-    else if (value && after[key] && typeof value === "object" && typeof after[key] === "object" &&
-      !Array.isArray(value) && !Array.isArray(after[key])) {
-      const nested = removedKeys(value,after[key]);
-      if (Object.keys(nested).length) removals[key] = {...after[key],...nested};
-    }
-  }
-  return removals;
-}
-
 export function identifiedItemUpdate(item, desired, state) {
   const view = structuredClone(desired);
   const old = item.toObject(true);
@@ -95,9 +80,13 @@ export function identifiedItemUpdate(item, desired, state) {
   }
   view.flags ??= {};
   view.flags[SCOPE] = {...view.flags[SCOPE],[MARKER]:state};
+  // Initialize the target profile on its own. Sparse compendium data must take
+  // required schema defaults without inheriting fields from the previous identity.
+  const system = new item.system.constructor(view.system,{parent:item}).toObject(true);
+  const {ForcedReplacement} = foundry.data.operators;
   return {name:view.name,img:view.img,
-    system:{...view.system,...removedKeys(old.system,view.system)},
-    flags:{...view.flags,...removedKeys(old.flags,view.flags)},
+    system:ForcedReplacement.create(system),
+    flags:ForcedReplacement.create(view.flags),
     effects:view.effects ?? [],
     "_stats.compendiumSource":view.provenance?.compendiumSource ?? null,
     "_stats.duplicateSource":view.provenance?.duplicateSource ?? null
